@@ -1,0 +1,14 @@
+MODAL DE AJUSTES EXPANDIDO - HTML COMPLETO
+===========================================
+
+Este archivo contiene el HTML completo del modal de ajustes con 8 pestañas.
+Debe reemplazar el contenido de #settingsModal en index.html.
+
+ESTRUCTURA:
+- Navegación con tabs
+- 8 pestañas: Video, Audio, Subtítulos, Interfaz, Datos, Atajos, Teclas, Diseño
+- Todos los controles con IDs correctos
+- Compatible con player-controls.js
+
+NOTA: Este contenido es demasiado largo para un solo reemplazo.
+Se implementará directamente en index.html usando múltiples str_replace.

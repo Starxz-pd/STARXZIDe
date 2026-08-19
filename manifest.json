@@ -1,0 +1,77 @@
+﻿{
+  "id": "./",
+  "name": "Trvzst Player",
+  "short_name": "Trvzst",
+  "description": "Reproductor de video profesional Trvzst",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "es",
+  "dir": "ltr",
+  "background_color": "#0a0a0f",
+  "theme_color": "#0a0a0f",
+  "prefer_related_applications": false,
+  "categories": [
+    "entertainment",
+    "multimedia"
+  ],
+  "screenshots": [
+    {
+      "src": "/images/screenshot-player.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "label": "Reproducción en pantalla completa",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/screenshot-cinema.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "label": "Modo cine con controles",
+      "purpose": "any"
+    }
+  ],
+  "icons": [
+    {
+      "src": "/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/images/iconowebxd.ico",
+      "sizes": "64x64",
+      "type": "image/x-icon"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Reproducir último video",
+      "short_name": "Reproducir",
+      "description": "Continuar reproducción del último video",
+      "url": "./index.html",
+      "icons": [
+        {
+          "src": "data:image/svg+xml,\u003csvg xmlns=\u0027http://www.w3.org/2000/svg\u0027 viewBox=\u00270 0 100 100\u0027\u003e\u003cpolygon points=\u002730,20 30,80 80,50\u0027 fill=\u0027%23d7a75a\u0027/\u003e\u003c/svg\u003e",
+          "sizes": "any"
+        }
+      ]
+    }
+  ],
+  "iarc_rating": {
+    "rating": "General"
+  }
+}

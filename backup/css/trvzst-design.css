@@ -1,0 +1,269 @@
+/* trvzst-design.css – premium warm‑purple dark theme */
+:root {
+  /* Color palette */
+  --primary-hue: 260; /* warm purple */
+  --primary-sat: 70%;
+  --primary-light: 45%;
+  --primary: hsl(var(--primary-hue), var(--primary-sat), var(--primary-light));
+  --accent-hue: 300; /* magenta accent */
+  --accent-sat: 70%;
+  --accent-light: 55%;
+  --accent: hsl(var(--accent-hue), var(--accent-sat), var(--accent-light));
+  --bg-dark: #0a0a0a;
+  --bg-light: #ffffff;
+  --surface-dark: #141414;
+  --surface-light: #f9f9f9;
+  --text-dark: #f0f0ff;
+  --text-light: #202020;
+  --border-dark: rgba(255,255,255,0.08);
+  --border-light: rgba(0,0,0,0.12);
+}
+
+/* Theme selection – default dark */
+body {
+  background: var(--bg-dark);
+  color: var(--text-dark);
+  font-family: "Inter", system-ui, sans-serif;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+body.light-theme {
+  background: var(--bg-light);
+  color: var(--text-light);
+}
+
+/* Glass‑morphism base */
+.glass {
+  background: rgba(255,255,255,0.07);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-dark);
+  border-radius: 12px;
+}
+
+/* Navbar */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  background: var(--surface-dark);
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.navbar .logo {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.navbar button {
+  background: none;
+  border: none;
+  color: var(--text-dark);
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+
+/* Control Bar */
+.control-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  background: var(--surface-dark);
+  border-top: 1px solid var(--border-dark);
+}
+
+.control-bar button {
+  background: var(--primary);
+  border: none;
+  color: #fff;
+  border-radius: 50%;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.control-bar button:hover {
+  transform: scale(1.08);
+}
+
+/* Advanced Settings Modal */
+.modal-panel {
+  max-width: 560px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background: var(--surface-dark);
+  color: var(--text-dark);
+}
+.modal-panel h3 {
+  margin-top: 0;
+  color: var(--accent);
+}
+
+/* Buttons */
+.btn {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn:hover {
+  background: var(--accent);
+}
+
+/* Toggle switch */
+.toggle {
+  position: relative;
+  width: 2.6rem;
+  height: 1.4rem;
+}
+.toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.toggle .slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--border-dark);
+  border-radius: 1.4rem;
+  transition: .4s;
+}
+.toggle input:checked + .slider {
+  background: var(--accent);
+}
+.toggle .slider:before {
+  position: absolute;
+  content: "";
+  height: 1.2rem; width: 1.2rem;
+  left: 0.1rem; bottom: 0.1rem;
+  background: #fff;
+  border-radius: 50%;
+  transition: .4s;
+}
+.toggle input:checked + .slider:before {
+  transform: translateX(1.2rem);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .navbar, .control-bar {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+/* ==== Premium Enhancements ==== */
+
+/* Background gradient for the whole app */
+body {
+  background: linear-gradient(135deg, var(--bg-dark) 0%, #1a0b2e 50%, #12001a 100%);
+  background-size: 200% 200%;
+  animation: gradientFlow 15s ease infinite;
+  background-attachment: fixed;
+  transition: background var(--duration-medium) var(--ease-out);
+}
+@keyframes gradientFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Utility flex helpers */
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.flex-col { display: flex; flex-direction: column; }
+.gap-1 { gap: 0.5rem; }
+.gap-2 { gap: 1rem; }
+
+/* Fade-in animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeIn var(--duration-medium) var(--ease-out) forwards; }
+
+/* Slide-up for modals */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.modal-panel { animation: slideUp var(--duration-medium) var(--ease-out); }
+
+/* Button micro‑animation (bounce on hover) */
+.btn, .control-bar button, .navbar button, .navbar-btn, .chip-btn, .controls-group button, .modal-close {
+  will-change: transform;
+}
+.btn:hover,
+.control-bar button:hover,
+.navbar button:hover,
+.navbar-btn:hover,
+.chip-btn:hover,
+.controls-group button:hover,
+.modal-close:hover {
+  animation: bounce 0.6s var(--ease-out);
+}
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-4px); }
+  60% { transform: translateY(2px); }
+}
+
+/* Accent glow for interactive elements */
+.interactive-glow,
+.btn.active,
+.control-bar button.active,
+.navbar button.active,
+.navbar-btn.active,
+.chip-btn.active,
+.controls-group button.active,
+button[aria-pressed="true"] {
+  box-shadow: 0 0 8px var(--accent), 0 0 12px var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+/* Refined scrollbars for dark mode */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--surface-dark);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: var(--r-sm);
+}
+
+/* Typography enhancements */
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Inter", system-ui, sans-serif;
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.02em;
+}
+
+/* Card component */
+.card, .setting-section, .sf-feature-card {
+  background: var(--surface-dark);
+  border-radius: var(--r-md, 12px);
+  padding: 1rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  transition: transform var(--duration-short) var(--ease-out), box-shadow var(--duration-short) var(--ease-out);
+}
+.card:hover, .setting-section:hover, .sf-feature-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+}
+
+/* Ensure focus-visible uses accent glow */
+:focus-visible { box-shadow: 0 0 0 3px var(--accent); }
+

@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="amoled">
+<head>
+    <meta charset="UTF-8">
+    <meta name="theme-color" content="#0a0a0a" id="themeColorMeta">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="description" content="Trvzst — Reproductor de video profesional">
+    <!-- PWA iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Trvzst">
+    <!-- PWA Android -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <!-- El título se actualiza dinámicamente con el nombre del video en player-init.js -->
+    <title>Trvzst — Reproductor</title>
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23d7a75a'/%3E%3Cpolygon points='35,25 35,75 75,50' fill='%23ffffff'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23d7a75a'/%3E%3Cpolygon points='35,25 35,75 75,50' fill='%23ffffff'/%3E%3C/svg%3E">
+
+    <!-- Preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://hfuxnprosrqdnkojtvtx.supabase.co">
+    <!-- [PERF] CDN de video (TrvsztMedia) — proyecto distinto al de auth/db,
+         preconnect aparte para no pagar el handshake en la primera carga -->
+    <link rel="preconnect" href="https://jcjmuftmvxuviaduveva.supabase.co">
+
+    <!-- Fuentes -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+    <!-- Estilos -->
+    <!-- FIX: se quitó el <link> directo a subtitles.css: trvzst-style.css
+         ya la carga vía @import, así que se estaba descargando y
+         parseando el mismo archivo dos veces. modal-optimizations.css,
+         advanced-settings.css y comment-hover.css también se cargan
+         vía @import dentro de trvzst-style.css. -->
+    <!-- CSS unificados: trvzst-design.css, trvzst-override.css, enhancements.css fusionados en trvzst-style.css -->
+    <link rel="stylesheet" href="css/trvzst-style.css">
+    <link rel="stylesheet" href="css/comments-enhanced.css">
+    <!-- PWA manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- [FEATURE 5.19] Detección de plataforma — sincronizada con la raíz:
+         mismo algoritmo, mismas clases (os-windows / os-ios / os-android /
+         tv-google). Se aplica sobre <html> al instante y sobre <body> en
+         cuanto existe. -->
+    <script>
+    (function () {
+        function _detectPlatformClass() {
+            var ua = navigator.userAgent || '';
+            if (/GoogleTV|Android TV|SmartTV|SMART-TV|NetCast|Web0S|webOS|Tizen|BRAVIA|AFTT|AFTM/i.test(ua)) return 'tv-google';
+            if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'os-ios';
+            if (/Android/.test(ua)) return 'os-android';
+            return 'os-windows';
+        }
+        var cls = _detectPlatformClass();
+        document.documentElement.classList.add(cls);
+        var apply = function () { if (document.body) document.body.classList.add(cls); };
+        if (document.body) apply();
+        else new MutationObserver(function (_, obs) { apply(); obs.disconnect(); })
+            .observe(document.documentElement, { childList: true });
+    })();
+    </script>
+</head>
+<body>
+<!-- Sin JS: mensaje de fallback -->
+<noscript>
+    <div style="position:fixed;inset:0;background:#0a0a0f;color:#f0f0ff;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;font-size:1.1rem;text-align:center;padding:2rem;z-index:99999;">
+        <div>
+            <div style="font-size:3rem;margin-bottom:1rem">▶️</div>
+            <strong>Trvzst requiere JavaScript</strong><br>
+            <span style="color:#8888aa;font-size:.9rem;margin-top:.5rem;display:block">Activa JavaScript en tu navegador para reproducir el video.</span>
+        </div>
+    </div>
+</noscript>
+
+<!-- ------- MODALES ------- -->
+
+<!-- Atajos de teclado -->
+<div class="modal kbd-modal" id="kbdModal" hidden role="dialog" aria-modal="true" aria-labelledby="kbdModalTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-panel glass">
+        <div class="modal-header">
+            <h3 id="kbdModalTitle"><span class="material-icons-round" aria-hidden="true">keyboard</span> Atajos de teclado</h3>
+            <button class="modal-close" id="kbdClose" aria-label="Cerrar"><span class="material-icons-round">close</span></button>
+        </div>
+        <div class="kbd-grid" id="kbdGrid" role="list"></div>
+    </div>
+</div>
+
+<!-- Diagnóstico (mejorado) -->
+<div class="modal diag-modal" id="diagModal" hidden role="dialog" aria-modal="true" aria-labelledby="diagModalTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-panel glass">
+        <div class="modal-header">
+            <h3 id="diagModalTitle"><span class="material-icons-round" aria-hidden="true">health_and_safety</span> Diagnóstico</h3>
+            <button class="modal-close" id="diagClose" aria-label="Cerrar"><span class="material-icons-round">close</span></button>
+        </div>
+        <div class="diag-content" id="diagContent" role="list"></div>
+        <div class="modal-footer">
+            <button class="btn-refresh" id="diagRefresh"><span class="material-icons-round" aria-hidden="true">refresh</span> Re-analizar</button>
+            <button class="btn-refresh" id="diagCopyReport" style="margin-left:8px;"><span class="material-icons-round" aria-hidden="true">content_copy</span> Copiar informe</button>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas mejoradas -->
+<div class="modal nerd-modal" id="nerdModal" hidden role="dialog" aria-modal="true" aria-labelledby="nerdModalTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-panel glass">
+        <div class="modal-header">
+            <h3 id="nerdModalTitle"><span class="material-icons-round" aria-hidden="true">analytics</span> Estadísticas</h3>
+            <button class="modal-close" id="nerdClose" aria-label="Cerrar"><span class="material-icons-round">close</span></button>
+        </div>
+        <div class="nerd-content" id="nerdContent"></div>
+        <div class="modal-footer">
+            <button class="btn-refresh" id="nerdRefresh"><span class="material-icons-round" aria-hidden="true">refresh</span> Actualizar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas de Analytics (Nuevo) -->
+<div class="modal stats-modal" id="statsModal" hidden role="dialog" aria-modal="true" aria-labelledby="statsModalTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-panel glass">
+        <div class="modal-header">
+            <h3 id="statsModalTitle"><span class="material-icons-round" aria-hidden="true">insights</span> Estadísticas de Visualización</h3>
+            <button class="modal-close" id="statsClose" aria-label="Cerrar"><span class="material-icons-round">close</span></button>
+        </div>
+        <div class="stats-content" id="statsContent">
+            <div class="stats-card">
+                <div class="stats-icon">📊</div>
+                <div class="stats-label">Sesiones totales</div>
+                <div class="stats-value" id="statsTotalSessions">0</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-icon">⏱️</div>
+                <div class="stats-label">Tiempo de visualización</div>
+                <div class="stats-value" id="statsTotalTime">0h 0m</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-icon">✅</div>
+                <div class="stats-label">Tasa de completado</div>
+                <div class="stats-value" id="statsCompletion">0%</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-icon">📶</div>
+                <div class="stats-label">Calidad de red</div>
+                <div class="stats-value" id="statsQuality">-</div>
+            </div>
+            <div class="stats-recent" id="statsRecent"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-refresh" id="statsRefresh"><span class="material-icons-round" aria-hidden="true">refresh</span> Actualizar</button>
+            <button class="btn-refresh" id="statsExport" style="margin-left:8px;"><span class="material-icons-round" aria-hidden="true">download</span> Exportar</button>
+            <button class="btn-refresh" id="statsRestore" style="margin-left:8px;"><span class="material-icons-round" aria-hidden="true">restore</span> Restaurar</button>
+            <button class="btn-refresh" id="statsClear" style="margin-left:8px;"><span class="material-icons-round" aria-hidden="true">delete</span> Limpiar</button>
+        </div>
+    </div>
+</div>
+
+<!-- ------- NUEVO: Smart Features Control Panel ------- -->
+<div class="modal smart-features-modal" id="smartFeaturesModal" hidden role="dialog" aria-modal="true" aria-labelledby="smartFeaturesTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-panel glass" style="max-width:720px;">
+        <div class="modal-header">
+            <h3 id="smartFeaturesTitle">
+                <span class="material-icons-round" aria-hidden="true">psychology</span> 
+                Smart Features Control Panel
+            </h3>
+            <button class="modal-close" id="smartFeaturesClose" aria-label="Cerrar">
+                <span class="material-icons-round">close</span>
+            </button>
+        </div>
+        
+        <div style="padding:1rem;display:flex;flex-direction:column;gap:1.5rem;">
+            
+            <!-- Header con versión -->
+            <div style="background:linear-gradient(135deg,rgba(147,51,234,0.1),rgba(79,70,229,0.1));padding:1rem;border-radius:12px;border:1px solid rgba(147,51,234,0.3);">
+                <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem;">
+                    <span style="font-size:1.5rem;">🧠</span>
+                    <div>
+                        <strong style="font-size:1.1rem;color:var(--text);">Trvzst Player v8.5+</strong>
+                        <div style="font-size:0.85rem;color:var(--text-dim);margin-top:0.2rem;">20 Funcionalidades Inteligentes Activas</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tabs de categorías -->
+            <div class="smart-features-tabs" style="display:flex;gap:0.5rem;border-bottom:2px solid var(--border);padding-bottom:0.5rem;">
+                <button class="sf-tab active" data-tab="core" style="flex:1;padding:0.5rem;border:none;background:var(--accent);color:white;border-radius:8px;cursor:pointer;font-weight:600;">
+                    Core
+                </button>
+                <button class="sf-tab" data-tab="advanced" style="flex:1;padding:0.5rem;border:1px solid var(--border);background:transparent;color:var(--text);border-radius:8px;cursor:pointer;font-weight:600;">
+                    Avanzadas
+                </button>
+                <button class="sf-tab" data-tab="mobile" style="flex:1;padding:0.5rem;border:1px solid var(--border);background:transparent;color:var(--text);border-radius:8px;cursor:pointer;font-weight:600;">
+                    Móvil
+                </button>
+            </div>
+            
+            <!-- Contenido de tabs -->
+            <div id="smartFeaturesContent" style="min-height:300px;max-height:400px;overflow-y:auto;">
+                
+                <!-- Tab Core -->
+                <div class="sf-tab-content active" data-content="core">
+                    <div style="display:flex;flex-direction:column;gap:1rem;">
+                        
+                        <div class="sf-feature-card">
+                            <div class="sf-feature-header">
+                                <span class="sf-feature-icon">🔄</span>
+                                <div style="flex:1;">
+                                    <strong>Sincronización Multi-Dispositivo</strong>
+                                    <div style="font-size:0.85rem;color:var(--text-dim);">Sincroniza entre tabs y ventanas</div>
+                                </div>
+                                <label class="sf-toggle">
+                                    <input type="checkbox" id="toggleMultiDeviceSync">
+                                    <span class="sf-toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="sf-feature-stats" id="multiDeviceSyncStats" style="font-size:0.8rem;color:var(--text-dim);margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid var(--border);">
+                                Estado: Desactivado
+                            </div>
+                        </div>
+                        
+                        <div class="sf-feature-card">
+                            <div class="sf-feature-header">
+                                <span class="sf-feature-icon">💾</span>
+                                <div style="flex:1;">
+                                    <strong>Cache Inteligente</strong>
+                                    <div style="font-size:0.85rem;color:var(--text-dim);">Pre-cachea videos con predicción ML</div>
+                                </div>
+                            </div>
+                            <div class="sf-feature-stats" id="cacheStats" style="font-size:0.8rem;color:var(--text-dim);margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid var(--border);">
+                                Cargando estadísticas...
+                            </div>
+                        </div>
+                        
+                        <div class="sf-feature-card">
+                            <div class="sf-feature-header">
+                                <span class="sf-feature-icon">📊</span>
+                                <div style="flex:1;">
+                                    <strong>Monitor de Rendimiento</strong>
+                                    <div style="font-size:0.85rem;color:var(--text-dim);">Frame drops y buffering en tiempo real</div>
+                                </div>
+                            </div>
+                            <div class="sf-feature-stats" id="performanceStats" style="font-size:0.8rem;color:var(--text-dim);margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid var(--border);">
+                                Cargando métricas...
+                            </div>
+                        </div>
+                        
+                        <div class="sf-feature-card">
+                            <div class="sf-feature-header">
+                                <span class="sf-feature-icon">🔋</span>
+                                <div style="flex:1;">
+                                    <strong>Modo Ahorro de Batería</strong>
+                                    <div style="font-size:0.85rem;color:var(--text-dim);">Se activa automáticamente < 20%</div>
+                                </div>
+                            </div>
+                            <div class="sf-feature-stats" id="batteryStats" style="font-size:0.8rem;color:var(--text-dim);margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid var(--border);">
+                                Cargando estado de batería...
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+                
+                <!-- Tab Advanced -->
+                <div class="sf-tab-content" data-content="advanced" style="display:none;">
+                    <div style="display:flex;flex-direction:column;gap:1rem;">
+                        
+                        <div class="sf-feature-card">
+                            <div class="sf-feature-header">
+                                <span class="sf-feature-icon">🧠</span>
+                                <div style="flex:1;">
+                                    <strong>Sistema de Recomendaciones</strong>
+                                    <div style="font-size:0.85rem;color:var(--text-dim);">Basado en tu historial de visualización</div>
+                                </div>
+                                <button class="chip-btn" id="showRecommendations" style="font-size:0.8rem;padding:0.4rem 0.8rem;">
+                                    Ver
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="sf-feature-card">
+                            <div class="sf-feature-header">
+                                <span class="sf-feature-icon">🎓</span>
+                                <div style="flex:1;">
+                                    <strong>Aprendizaje de Comportamiento</strong>
+                                    <div style="font-size:0.85rem;color:var(--text-dim);">Auto-ajusta según tus preferencias</div>
+                                </div>
+                            </div>
+                            <div class="sf-feature-stats" id="behaviorStats" style="font-size:0.8rem;color:var(--text-dim);margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid var(--border);">
+                                Cargando patrones...
+                            </div>
+                        </div>
+                        
+                        <div class="sf-feature-card">
+                            <div class="sf-feature-header">
+                                <span class="sf-feature-icon">📝</span>
+                                <div style="flex:1;">
+                                    <strong>Watchlist Inteligente</strong>
+                                    <div style="font-size:0.85rem;color:var(--text-dim);">Organización automática por prioridad</div>
+                                </div>
+                                <button class="chip-btn" id="showWatchlist" style="font-size:0.8rem;padding:0.4rem 0.8rem;">
+                                    Abrir
+                                </button>
+                            </div>
+                            <div class="sf-feature-stats" id="watchlistStats" style="font-size:0.8rem;color:var(--text-dim);margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid var(--border);">
+                                Cargando watchlist...
+                            </div>
+                        </div>
+                        
+                        <div class="sf-feature-card">
+                            <div class="sf-feature-header">
+                                <span class="sf-feature-icon">📈</span>
+                                <div style="flex:1;">
+                                    <strong>Telemetría Anónima</strong>
+                                    <div style="font-size:0.85rem;color:var(--text-dim);">Ayúdanos a mejorar (100% opt-in)</div>
+                                </div>
+                                <label class="sf-toggle">
+                                    <input type="checkbox" id="toggleTelemetry">
+                                    <span class="sf-toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+                
+                <!-- Tab Mobile -->
+                <div class="sf-tab-content" data-content="mobile" style="display:none;">
+                    <div style="display:flex;flex-direction:column;gap:1rem;">
+                        
+                        <div class="sf-feature-card">
+                            <div class="sf-feature-header">
+                                <span class="sf-feature-icon">👆</span>
+                                <div style="flex:1;">
+                                    <strong>Gestos Inteligentes</strong>
+                                    <div style="font-size:0.85rem;color:var(--text-dim);">Swipe, double-tap, long-press</div>
+                                </div>
+                            </div>
+                            <div class="sf-feature-stats" id="gestureStats" style="font-size:0.8rem;color:var(--text-dim);margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid var(--border);">
+                                <div><strong>Swipe derecha:</strong> Adelantar video</div>
+                                <div><strong>Swipe izquierda:</strong> Retroceder video</div>
+                                <div><strong>Swipe arriba:</strong> Subir volumen</div>
+                                <div><strong>Swipe abajo:</strong> Bajar volumen</div>
+                                <div><strong>Double tap:</strong> Play/Pause</div>
+                                <div style="margin-top:0.5rem;padding-top:0.5rem;border-top:1px dashed var(--border);" id="gestureStatsData">
+                                    Gestos realizados: 0
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="background:rgba(59,130,246,0.1);padding:1rem;border-radius:8px;border:1px solid rgba(59,130,246,0.3);">
+                            <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+                                <span style="font-size:1.2rem;">ℹ️</span>
+                                <strong>Información</strong>
+                            </div>
+                            <div style="font-size:0.85rem;color:var(--text-dim);">
+                                Los gestos solo están disponibles en dispositivos táctiles (móvil/tablet).
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+                
+            </div>
+            
+            <!-- Footer con acciones -->
+            <div style="display:flex;gap:0.5rem;justify-content:flex-end;padding-top:1rem;border-top:1px solid var(--border);">
+                <button class="chip-btn" id="sfDebugBtn" style="background:var(--surface);color:var(--text);">
+                    <span class="material-icons-round" style="font-size:0.9rem;margin-right:0.3rem;">bug_report</span>
+                    Debug Console
+                </button>
+                <button class="chip-btn" id="sfExportBtn">
+                    <span class="material-icons-round" style="font-size:0.9rem;margin-right:0.3rem;">file_download</span>
+                    Exportar Config
+                </button>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<!-- ------- Modal INFO central ------- -->
+<div class="modal info-modal" id="infoModal" hidden role="dialog" aria-modal="true"
+     aria-labelledby="infoModalTitle" aria-describedby="infoModalDesc">
+    <div class="modal-backdrop"></div>
+    <div class="modal-panel glass" style="max-width:520px;">
+        <div class="modal-header">
+            <h3 id="infoModalTitle"><span class="material-icons-round" aria-hidden="true">info</span> Información del video</h3>
+            <button class="modal-close" id="infoModalClose" aria-label="Cerrar"><span class="material-icons-round">close</span></button>
+        </div>
+        <div id="infoModalContent" class="info-modal-content">
+            <div id="infoModalThumb" class="info-modal-thumb">
+                <span>Cargando vista previa...</span>
+            </div>
+            <div>
+                <h2 id="infoModalTitleText" style="font-size:1.2rem;font-weight:700;color:var(--text);margin:0 0 .25rem 0;">Título</h2>
+                <p id="infoModalDesc" style="color:var(--text-dim);font-size:.9rem;margin:0;">Sin descripción.</p>
+                <div class="info-modal-meta-row">
+                    <span class="info-tag" id="infoModalYear">2026</span>
+                    <span class="info-tag" id="infoModalRating">16+</span>
+                    <span class="info-tag" id="infoModalDuration">00:29</span>
+                    <span class="info-tag" id="infoModalResolution">720×720</span>
+                    <span class="info-tag" id="infoModalCodec">MP4</span>
+                </div>
+            </div>
+            <div class="info-modal-footer">
+                <button class="chip-btn" id="infoModalCloseBtn">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ------- NUEVO: Modal de Testing Playground (mejorado) ------- -->
+<div class="modal testing-modal" id="testingModal" hidden role="dialog" aria-modal="true" aria-labelledby="testingModalTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-panel glass" style="max-width:640px;">
+        <div class="modal-header">
+            <h3 id="testingModalTitle"><span class="material-icons-round" aria-hidden="true">science</span> Testing Playground</h3>
+            <button class="modal-close" id="testingClose" aria-label="Cerrar"><span class="material-icons-round">close</span></button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1rem;padding:0.5rem 0;">
+
+            <!-- -- NOTIFICACIÓN DE PRUEBA -- -->
+            <div class="testing-section" style="border-left-color:#f59e0b;">
+                <h4 class="testing-section-title">🔔 Notificación de prueba</h4>
+
+                <!-- Fila 1: mensaje + enviar -->
+                <div class="testing-row">
+                    <input type="text" id="testNotifyMsg" placeholder="Mensaje de la notificación"
+                           value="Esto es una prueba"
+                           class="testing-input" style="flex:3;">
+                    <button class="chip-btn" id="testNotifyBtn">
+                        <span class="material-icons-round" style="font-size:.9rem">send</span> Enviar
+                    </button>
+                </div>
+
+                <!-- Fila 2: color + icono -->
+                <div class="testing-row" style="flex-wrap:wrap;">
+                    <label class="testing-label">Color:</label>
+                    <input type="color" id="testNotifyColor" value="#f59e0b"
+                           title="Color de la notificación"
+                           style="width:36px;height:30px;padding:2px;border:1px solid var(--border);border-radius:4px;background:none;cursor:pointer;flex-shrink:0;">
+                    <label class="testing-label">Icono:</label>
+                    <input type="text" id="testNotifyIcon" placeholder="info / check_circle / warning..."
+                           value="info" class="testing-input" style="flex:2;min-width:100px;"
+                           list="notifyIconList">
+                    <datalist id="notifyIconList">
+                        <option value="info">
+                        <option value="check_circle">
+                        <option value="warning">
+                        <option value="error">
+                        <option value="star">
+                        <option value="thumb_up">
+                        <option value="notifications">
+                        <option value="favorite">
+                        <option value="celebration">
+                    </datalist>
+                </div>
+
+                <!-- Fila 3: botones de guardado -->
+                <div class="testing-row" style="flex-wrap:wrap;gap:.4rem;margin-top:.3rem;">
+                    <button class="chip-btn testing-save-btn" id="testNotifySaveColor"
+                            title="Guarda el color como predeterminado para futuras notificaciones">
+                        <span class="material-icons-round" style="font-size:.85rem">palette</span> Guardar color
+                    </button>
+                    <button class="chip-btn testing-save-btn" id="testNotifySaveText"
+                            title="Guarda el texto como mensaje predeterminado">
+                        <span class="material-icons-round" style="font-size:.85rem">text_fields</span> Guardar texto
+                    </button>
+                    <button class="chip-btn testing-save-btn" id="testNotifySaveIcon"
+                            title="Guarda el icono como predeterminado">
+                        <span class="material-icons-round" style="font-size:.85rem">interests</span> Guardar icono
+                    </button>
+                    <button class="chip-btn testing-save-btn" id="testNotifySaveFormat"
+                            title="Guarda si usar material-icons o material-icons-round como clase del icono">
+                        <span class="material-icons-round" style="font-size:.85rem">style</span> Guardar formato
+                    </button>
+                </div>
+
+                <!-- Selector de formato de icono -->
+                <div class="testing-row" style="margin-top:.3rem;gap:.5rem;align-items:center;">
+                    <label class="testing-label" style="white-space:nowrap;">Formato icono:</label>
+                    <select id="testNotifyIconFormat" class="chip-select"
+                            title="Clase CSS del elemento icono">
+                        <option value="material-icons-round">material-icons-round</option>
+                        <option value="material-icons">material-icons</option>
+                        <option value="material-icons-outlined">material-icons-outlined</option>
+                        <option value="material-icons-sharp">material-icons-sharp</option>
+                        <option value="material-icons-two-tone">material-icons-two-tone</option>
+                    </select>
+                    <span id="testNotifyIconPreview"
+                          style="display:inline-flex;align-items:center;gap:.3rem;font-size:.8rem;color:var(--text-dim)">
+                        Vista previa: <span class="material-icons-round" id="testNotifyIconPreviewIcon"
+                                            style="font-size:1.1rem;color:#f59e0b">info</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- -- SUBTÍTULOS PERSONALIZADOS -- -->
+            <div class="testing-section" style="border-left-color:#22c55e;">
+                <h4 class="testing-section-title">📝 Subtítulos personalizados</h4>
+                <div style="display:flex;flex-direction:column;gap:.5rem;">
+                    <textarea id="testSubsContent" rows="3"
+                              placeholder="Pega aquí el contenido del subtítulo (VTT o SRT)..."
+                              class="testing-textarea"></textarea>
+                    <div class="testing-row">
+                        <label class="chip-btn" style="cursor:pointer;">
+                            📂 Cargar archivo
+                            <input type="file" id="testSubsFile" accept=".vtt,.srt,.ttml" style="display:none;">
+                        </label>
+                        <button class="chip-btn" id="testSubsApply">Aplicar subtítulos</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- -- SELECTOR DE FUENTE DE VIDEO -- -->
+            <div class="testing-section" style="border-left-color:#8b5cf6;">
+                <h4 class="testing-section-title">📡 Fuente de video actual</h4>
+                <div style="display:flex;flex-direction:column;gap:.75rem;">
+                    <div class="testing-row">
+                        <label class="testing-label" style="flex-shrink:0;">Fuente activa:</label>
+                        <select id="testVideoSourceSelect" class="chip-select" style="flex:1;">
+                            <option value="local">📁 Local (videos/)</option>
+                            <option value="supabase">☁️ Supabase (principal)</option>
+                            <option value="supabase2">☁️ Supabase 2 (alternativo)</option>
+                            <option value="github">🐙 GitHub Raw</option>
+                        </select>
+                    </div>
+                    <p style="font-size:.72rem;color:var(--text-dim);margin:0;padding:.5rem;background:rgba(139,92,246,0.1);border-radius:8px;border:1px solid rgba(139,92,246,0.3);">
+                        <span class="material-icons-round" style="font-size:.9rem;vertical-align:middle;margin-right:.3rem;">info</span>
+                        <strong>Cambio automático:</strong> Al cambiar la fuente, el video se recargará automáticamente desde la nueva ubicación manteniendo el tiempo de reproducción.
+                    </p>
+                    <div style="font-size:.75rem;color:var(--text-dim);padding:.4rem;background:var(--surface);border-radius:6px;">
+                        <strong>Fuentes disponibles:</strong><br>
+                        • <strong>Local:</strong> Archivos en videos/ (desarrollo)<br>
+                        • <strong>Supabase:</strong> CDN en la nube (producción)<br>
+                        • <strong>GitHub:</strong> Repositorio público
+                    </div>
+                </div>
+            </div>
+
+            <!-- -- VIDEO EXTERNO -- -->
+            <div class="testing-section" style="border-left-color:#3b82f6;">
+                <h4 class="testing-section-title">🎥 Video/Audio externo</h4>
+                <div style="display:flex;flex-direction:column;gap:.5rem;">
+
+                    <!-- Metadatos -->
+                    <div class="testing-row">
+                        <input type="text" id="testVideoTitle" placeholder="Título del video/audio"
+                               class="testing-input" style="flex:2;min-width:100px;">
+                        <input type="text" id="testVideoDesc" placeholder="Descripción (opcional)"
+                               class="testing-input" style="flex:3;min-width:150px;">
+                    </div>
+
+                    <!-- Origen: archivo local con soporte para audio -->
+                    <div class="testing-row">
+                        <label class="chip-btn" style="cursor:pointer;flex-shrink:0;">
+                            <span>📁 Archivo local</span>
+                            <input type="file" id="testVideoFile" accept="video/*,audio/*" style="display:none;">
+                        </label>
+                        <button class="chip-btn" id="testVideoApply" type="button">
+                            <span class="material-icons-round" style="font-size:.9rem">play_circle</span>
+                            Cargar archivo
+                        </button>
+                        <button class="chip-btn" id="testVideoClear" type="button" style="color:#f87171;border-color:#f87171;">
+                            <span class="material-icons-round" style="font-size:.9rem">clear</span>
+                            Limpiar
+                        </button>
+                    </div>
+
+                    <!-- Origen: URL externa -->
+                    <div class="testing-row" style="gap:.4rem;">
+                        <input type="url" id="testVideoUrl"
+                               placeholder="https://ejemplo.com/video.mp4  (o audio.mp3)"
+                               class="testing-input" style="flex:1;">
+                        <button class="chip-btn" id="testVideoUrlApply" type="button" style="flex-shrink:0;">
+                            <span class="material-icons-round" style="font-size:.9rem">link</span>
+                            Cargar URL
+                        </button>
+                    </div>
+                    <p style="font-size:.72rem;color:var(--text-dim);margin:0;">
+                        La URL debe ser directa al archivo (mp4, webm, mp3, etc.).
+                        Algunos servidores bloquean CORS y el contenido no podrá reproducirse.
+                    </p>
+                </div>
+            </div>
+
+            <!-- -- RESULTADO Y RESET -- -->
+            <div id="testResult" style="font-size:.82rem;color:var(--text-dim);min-height:1.2rem;border-top:1px solid var(--border);padding-top:.5rem;"></div>
+            
+            <!-- -- UTILIDADES AVANZADAS -- -->
+            <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;border-top:1px solid var(--border);padding-top:.5rem;">
+                <button class="chip-btn" id="testSubStatsBtn" title="Ver estadísticas de subtítulos (Ctrl+S)">
+                    <span class="material-icons-round" style="font-size:.9rem">analytics</span>
+                    Stats Subs
+                </button>
+                <button class="chip-btn" id="testExportSubsBtn" title="Exportar subtítulos como VTT (Ctrl+E)">
+                    <span class="material-icons-round" style="font-size:.9rem">download</span>
+                    Exportar VTT
+                </button>
+                <button class="chip-btn" id="testParserInfoBtn" title="Ver información del parser (Ctrl+I)">
+                    <span class="material-icons-round" style="font-size:.9rem">info</span>
+                    Info Parser
+                </button>
+                <button class="chip-btn" id="testConvertASSBtn" title="Convertir ASS del textarea a VTT">
+                    <span class="material-icons-round" style="font-size:.9rem">transform</span>
+                    ASS → VTT
+                </button>
+            </div>
+            
+            <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.5rem;">
+                <button class="chip-btn" id="testResetBtn" style="color:#f87171;border-color:#f87171;">
+                    <span class="material-icons-round" style="font-size:.9rem">replay</span>
+                    Restaurar original
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ------- MODAL DE AJUSTES CLÁSICOS EXPANDIDO ------- -->
+<div class="modal settings-modal" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-panel glass" style="max-width:900px; max-height:85vh;">
+        <div class="modal-header">
+            <h3 id="settingsModalTitle"><span class="material-icons-round" aria-hidden="true">tune</span> Ajustes Avanzados</h3>
+            <button class="modal-close" id="settingsClose" aria-label="Cerrar"><span class="material-icons-round">close</span></button>
+        </div>
+        
+        <!-- TABS NAVIGATION -->
+        <div class="settings-tabs" role="tablist" aria-label="Categorías de ajustes">
+            <button class="settings-tab active" data-tab="video" role="tab" aria-selected="true" aria-controls="tab-video">
+                <span class="material-icons-round">movie</span> Video
+            </button>
+            <button class="settings-tab" data-tab="audio" role="tab" aria-selected="false" aria-controls="tab-audio">
+                <span class="material-icons-round">volume_up</span> Audio
+            </button>
+            <button class="settings-tab" data-tab="subtitles" role="tab" aria-selected="false" aria-controls="tab-subtitles">
+                <span class="material-icons-round">closed_caption</span> Subtítulos
+            </button>
+            <button class="settings-tab" data-tab="interface" role="tab" aria-selected="false" aria-controls="tab-interface">
+                <span class="material-icons-round">palette</span> Interfaz
+            </button>
+            <button class="settings-tab" data-tab="data" role="tab" aria-selected="false" aria-controls="tab-data">
+                <span class="material-icons-round">storage</span> Datos
+            </button>
+            <button class="settings-tab" data-tab="shortcuts" role="tab" aria-selected="false" aria-controls="tab-shortcuts">
+                <span class="material-icons-round">keyboard</span> Atajos
+            </button>
+            <button class="settings-tab" data-tab="keybinds" role="tab" aria-selected="false" aria-controls="tab-keybinds">
+                <span class="material-icons-round">tune</span> Teclas
+            </button>
+            <button class="settings-tab" data-tab="layout" role="tab" aria-selected="false" aria-controls="tab-layout">
+                <span class="material-icons-round">devices</span> Diseño
+            </button>
+        </div>
+        
+        <div class="modal-content settings-content" style="max-height:60vh;overflow-y:auto;padding:1.5rem;">
+            
+            <!-- ============================================ -->
+            <!-- TAB 1: VIDEO -->
+            <!-- ============================================ -->
+            <div class="settings-tab-panel active" id="tab-video" role="tabpanel" aria-labelledby="tab-video">
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">🎬 Control de Reproducción</h4>
+                    
+                    <div class="setting-row">
+                        <label for="s-speed" class="setting-label">Velocidad de reproducción</label>
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex:1;">
+                            <button class="chip-btn-sm" id="s-speed-down" aria-label="Reducir velocidad">−</button>
+                            <input type="range" id="s-speed" min="0.25" max="4" step="0.05" value="1" class="setting-range">
+                            <span id="s-speed-val" class="setting-value">1.0×</span>
+                            <button class="chip-btn-sm" id="s-speed-up" aria-label="Aumentar velocidad">+</button>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-brightness" class="setting-label">Brillo</label>
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex:1;">
+                            <input type="range" id="s-brightness" min="0.3" max="2" step="0.1" value="1" class="setting-range">
+                            <span id="s-brightness-val" class="setting-value">100%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-skip-seconds" class="setting-label">Salto en segundos (←/→)</label>
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex:1;">
+                            <input type="range" id="s-skip-seconds" min="3" max="30" step="1" value="5" class="setting-range">
+                            <span id="s-skip-seconds-val" class="setting-value">5s</span>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-visualizer" class="setting-label">Visualizador de audio</label>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="s-visualizer">
+                            <span class="setting-toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">⚡ Comportamiento</h4>
+                    
+                    <div class="setting-row">
+                        <label for="s-autoplay" class="setting-label">Reproducción automática</label>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="s-autoplay">
+                            <span class="setting-toggle-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-autopip" class="setting-label">PiP automático al cambiar pestaña</label>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="s-autopip">
+                            <span class="setting-toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+            </div>
+            
+            <!-- ============================================ -->
+            <!-- TAB 2: AUDIO -->
+            <!-- ============================================ -->
+            <div class="settings-tab-panel" id="tab-audio" role="tabpanel" aria-labelledby="tab-audio">
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">🔊 Control de Volumen</h4>
+                    
+                    <div class="setting-row">
+                        <label for="s-vol" class="setting-label">Volumen</label>
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex:1;">
+                            <input type="range" id="s-vol" min="0" max="200" step="1" value="100" class="setting-range">
+                            <span id="s-vol-val" class="setting-value">100%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">🎚️ Ecualizador</h4>
+                    
+                    <div class="setting-row">
+                        <label for="s-eq-preset" class="setting-label">Preset</label>
+                        <select id="s-eq-preset" class="setting-select">
+                            <option value="flat">Plano</option>
+                            <option value="bass_boost">Bass Boost</option>
+                            <option value="treble_boost">Treble Boost</option>
+                            <option value="voice">Voz</option>
+                            <option value="cinema">Cine</option>
+                            <option value="rock">Rock</option>
+                            <option value="classical">Clásico</option>
+                            <option value="jazz">Jazz</option>
+                            <option value="pop">Pop</option>
+                            <option value="electronic">Electrónico</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-bass" class="setting-label">Graves</label>
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex:1;">
+                            <input type="range" id="s-bass" min="-15" max="15" step="0.5" value="0" class="setting-range">
+                            <span id="s-bass-val" class="setting-value">0 dB</span>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-mid" class="setting-label">Medios</label>
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex:1;">
+                            <input type="range" id="s-mid" min="-15" max="15" step="0.5" value="0" class="setting-range">
+                            <span id="s-mid-val" class="setting-value">0 dB</span>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-treble" class="setting-label">Agudos</label>
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex:1;">
+                            <input type="range" id="s-treble" min="-15" max="15" step="0.5" value="0" class="setting-range">
+                            <span id="s-treble-val" class="setting-value">0 dB</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">🎵 Control de Tono</h4>
+                    
+                    <div class="setting-row">
+                        <label for="s-pitch" class="setting-label">Tono (Pitch)</label>
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex:1;">
+                            <input type="range" id="s-pitch" min="0.25" max="2" step="0.05" value="1" class="setting-range">
+                            <span id="s-pitch-val" class="setting-value">1.0×</span>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-pitch-follow-speed" class="setting-label">Tono sigue a velocidad (efecto cassette)</label>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="s-pitch-follow-speed">
+                            <span class="setting-toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">⏰ Sleep Timer</h4>
+                    
+                    <div class="setting-row">
+                        <label for="s-sleep-input" class="setting-label">Apagar en</label>
+                        <div style="display:flex;gap:0.5rem;flex:1;">
+                            <input type="number" id="s-sleep-input" min="1" max="999" value="30" class="setting-input" style="width:80px;">
+                            <select id="s-sleep-unit" class="setting-select" style="width:120px;">
+                                <option value="minutes">Minutos</option>
+                                <option value="hours">Horas</option>
+                            </select>
+                            <button class="chip-btn" id="s-sleep-apply">Activar</button>
+                            <button class="chip-btn" id="s-sleep-clear" style="color:#f87171;">Cancelar</button>
+                        </div>
+                    </div>
+                    <!-- FIX: _updateSleepStatus() (ya cableada arriba) esperaba
+                         estos dos elementos para mostrar la cuenta atrás del
+                         temporizador activo, pero no existían en el HTML. -->
+                    <div class="setting-row" id="sleep-timer-status" style="display:none;">
+                        <label class="setting-label">Tiempo restante</label>
+                        <span id="sleep-timer-remaining" class="setting-value">--:--</span>
+                    </div>
+                </div>
+                
+            </div>
+            
+            <!-- ============================================ -->
+            <!-- TAB 3: SUBTÍTULOS -->
+            <!-- ============================================ -->
+            <div class="settings-tab-panel" id="tab-subtitles" role="tabpanel" aria-labelledby="tab-subtitles">
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">📏 Tamaño y Fuente</h4>
+                    
+                    <div class="setting-row">
+                        <label for="s-sub-size" class="setting-label">Tamaño (pantalla completa)</label>
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex:1;">
+                            <input type="range" id="s-sub-size" min="0.8" max="2.5" step="0.1" value="1.6" class="setting-range">
+                            <span id="s-sub-size-val" class="setting-value">1.6rem</span>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-sub-size-regular" class="setting-label">Tamaño (normal)</label>
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex:1;">
+                            <input type="range" id="s-sub-size-regular" min="0.6" max="2.0" step="0.05" value="1.0" class="setting-range">
+                            <span id="s-sub-size-regular-val" class="setting-value">1.0rem</span>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-subtitle-font" class="setting-label">Fuente</label>
+                        <select id="s-subtitle-font" class="setting-select">
+                            <option value="system">Sistema</option>
+                            <option value="arial">Arial</option>
+                            <option value="roboto">Roboto</option>
+                            <option value="open-sans">Open Sans</option>
+                            <option value="monospace">Monospace</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">🎨 Apariencia</h4>
+                    
+                    <div class="setting-row">
+                        <label for="s-sub-color" class="setting-label">Color</label>
+                        <input type="color" id="s-sub-color" class="setting-color-input" value="#ffffff">
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-sub-bg" class="setting-label">Fondo</label>
+                        <input type="color" id="s-sub-bg" class="setting-color-input" value="#000000">
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-sub-opacity" class="setting-label">Opacidad del fondo</label>
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex:1;">
+                            <input type="range" id="s-sub-opacity" min="0" max="100" step="5" value="80" class="setting-range">
+                            <span id="s-sub-opacity-val" class="setting-value">80%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">⏱️ Sincronización</h4>
+                    
+                    <div class="setting-row">
+                        <label class="setting-label">Desfase (offset)</label>
+                        <div style="display:flex;gap:0.5rem;flex:1;justify-content:flex-end;">
+                            <button class="chip-btn" id="s-sub-back" aria-label="Retrasar 500ms">− 500ms</button>
+                            <span id="s-sub-offset" class="setting-value">0ms</span>
+                            <button class="chip-btn" id="s-sub-forward" aria-label="Adelantar 500ms">+ 500ms</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="setting-section">
+                    <h4 class="setting-section-title">🎤 Karaoke</h4>
+
+                    <div class="setting-row">
+                        <label for="s-karaoke-enabled" class="setting-label">
+                            Resaltado de palabras (karaoke)
+                            <div class="setting-label-sub">Solo disponible en subtítulos ASS/SSA con etiquetas \k</div>
+                        </label>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="s-karaoke-enabled" checked>
+                            <span class="setting-toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">🌐 Subtítulos Externos</h4>
+                    
+                    <div class="setting-row">
+                        <label for="s-sub-url" class="setting-label">Cargar desde URL</label>
+                        <div style="display:flex;gap:0.5rem;flex:1;">
+                            <input type="url" id="s-sub-url" placeholder="https://..." class="setting-input">
+                            <button class="chip-btn" id="s-sub-url-load">Cargar</button>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+            
+            <!-- ============================================ -->
+            <!-- TAB 4: INTERFAZ -->
+            <!-- ============================================ -->
+            <div class="settings-tab-panel" id="tab-interface" role="tabpanel" aria-labelledby="tab-interface">
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">🎨 Tema</h4>
+                    
+                    <div class="setting-row">
+                        <label for="s-theme" class="setting-label">Tema</label>
+                        <select id="s-theme" class="setting-select">
+                            <option value="dark">Oscuro</option>
+                            <option value="light">Claro</option>
+                            <option value="sepia">Sepia</option>
+                            <option value="amoled">AMOLED</option>
+                            <option value="high-contrast">Alto Contraste</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-accent" class="setting-label">Color de acento</label>
+                        <input type="color" id="s-accent" class="setting-color-input" value="#d7a75a">
+                    </div>
+
+                    <!-- FIX: #s-locale ya tenia el manejador de cambio y la
+                         restauracion al abrir el modal completamente escritos
+                         en player-controls.js, pero el selector nunca existio
+                         en el HTML. -->
+                    <div class="setting-row">
+                        <label for="s-locale" class="setting-label">Idioma</label>
+                        <select id="s-locale" class="setting-select">
+                            <option value="es">Español</option>
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">⚡ Rendimiento</h4>
+                    
+                    <div class="setting-row">
+                        <label for="s-perf-mode" class="setting-label">Modo de rendimiento</label>
+                        <select id="s-perf-mode" class="setting-select">
+                            <option value="high">Alto (todos los efectos)</option>
+                            <option value="medium">Medio (equilibrado)</option>
+                            <option value="low">Bajo (máximo rendimiento)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-animations" class="setting-label">Animaciones</label>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="s-animations" checked>
+                            <span class="setting-toggle-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-shadows" class="setting-label">Sombras</label>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="s-shadows" checked>
+                            <span class="setting-toggle-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-blur" class="setting-label">Efectos de desenfoque</label>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="s-blur" checked>
+                            <span class="setting-toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">🖥️ Opciones Visuales</h4>
+                    
+                    <div class="setting-row">
+                        <label for="s-bg-opacity" class="setting-label">Opacidad de fondos</label>
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex:1;">
+                            <input type="range" id="s-bg-opacity" min="0" max="100" step="5" value="72" class="setting-range">
+                            <span id="s-bg-opacity-val" class="setting-value">72%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-hide-bookmarks" class="setting-label">Ocultar marcadores en progreso</label>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="s-hide-bookmarks">
+                            <span class="setting-toggle-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-notify-stacking" class="setting-label">Apilar notificaciones</label>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="s-notify-stacking" checked>
+                            <span class="setting-toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+            </div>
+            
+            <!-- ============================================ -->
+            <!-- TAB 5: DATOS -->
+            <!-- ============================================ -->
+            <div class="settings-tab-panel" id="tab-data" role="tabpanel" aria-labelledby="tab-data">
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">📚 Historial</h4>
+                    
+                    <div class="setting-row">
+                        <label for="s-history-enabled" class="setting-label">Guardar historial</label>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="s-history-enabled" checked>
+                            <span class="setting-toggle-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <span class="setting-label">Videos guardados</span>
+                        <div style="display:flex;gap:0.5rem;flex:1;justify-content:flex-end;">
+                            <span id="s-history-preview" class="setting-info">0 videos</span>
+                            <button class="chip-btn" id="s-history-btn">Ver todo</button>
+                            <button class="chip-btn" id="s-history-clear" style="color:#f87171;">Limpiar</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">💾 Configuración</h4>
+                    
+                    <div class="setting-row">
+                        <span class="setting-label">Exportar configuración</span>
+                        <button class="chip-btn" id="s-export-config">
+                            <span class="material-icons-round" style="font-size:0.9rem">file_download</span>
+                            Exportar
+                        </button>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <span class="setting-label">Importar configuración</span>
+                        <div style="display:flex;gap:0.5rem;flex:1;justify-content:flex-end;">
+                            <input type="file" id="s-import-file" accept=".json" hidden>
+                            <button class="chip-btn" id="s-import-config">
+                                <span class="material-icons-round" style="font-size:0.9rem">file_upload</span>
+                                Importar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">🗑️ Limpieza</h4>
+                    
+                    <div class="setting-row">
+                        <span class="setting-label">Limpiar caché de miniaturas</span>
+                        <button class="chip-btn" id="s-clear-thumbnails">Limpiar</button>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <span class="setting-label">Borrar todos los datos</span>
+                        <button class="chip-btn" id="s-clear-data" style="color:#f87171;border-color:#f87171;">
+                            <span class="material-icons-round" style="font-size:0.9rem">delete_forever</span>
+                            Borrar Todo
+                        </button>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <span class="setting-label">Restablecer configuración</span>
+                        <button class="chip-btn" id="s-reset-all" style="color:#f87171;border-color:#f87171;">
+                            <span class="material-icons-round" style="font-size:0.9rem">restart_alt</span>
+                            Restablecer
+                        </button>
+                    </div>
+                </div>
+                
+            </div>
+            
+            <!-- ============================================ -->
+            <!-- TAB 6: ATAJOS -->
+            <!-- ============================================ -->
+            <div class="settings-tab-panel" id="tab-shortcuts" role="tabpanel" aria-labelledby="tab-shortcuts">
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">⌨️ Atajos de Teclado</h4>
+                    <p class="setting-info" style="margin-bottom:1rem;color:var(--text-dim);">
+                        Lista de todos los atajos disponibles. Para personalizar, ve a la pestaña "Teclas".
+                    </p>
+                    
+                    <div id="s-shortcut-list" style="display:grid;gap:0.5rem;">
+                        <!-- Se llenará dinámicamente con JavaScript -->
+                        <div class="shortcut-item">
+                            <kbd>Espacio</kbd>
+                            <span>Reproducir / Pausar</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <kbd>← →</kbd>
+                            <span>Retroceder / Avanzar</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <kbd>↑ ↓</kbd>
+                            <span>Subir / Bajar volumen</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <kbd>F</kbd>
+                            <span>Pantalla completa</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <kbd>M</kbd>
+                            <span>Silenciar</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <kbd>C</kbd>
+                            <span>Subtítulos On/Off</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <kbd>P</kbd>
+                            <span>Abrir ajustes</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <kbd>I</kbd>
+                            <span>Información del video</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <kbd>S</kbd>
+                            <span>Captura de pantalla</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <kbd>0-9</kbd>
+                            <span>Saltar al % del video</span>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+            
+            <!-- ============================================ -->
+            <!-- TAB 7: TECLAS -->
+            <!-- ============================================ -->
+            <div class="settings-tab-panel" id="tab-keybinds" role="tabpanel" aria-labelledby="tab-keybinds">
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">🎮 Personalizar Atajos</h4>
+                    <p class="setting-info" style="margin-bottom:1rem;color:var(--text-dim);">
+                        Haz clic en un input y presiona la tecla que deseas asignar.
+                    </p>
+                    
+                    <div id="keybinds-list" style="display:grid;gap:0.75rem;">
+                        <!-- Se llenará dinámicamente con JavaScript -->
+                        <div class="keybind-row">
+                            <span class="keybind-label">Reproducir/Pausar:</span>
+                            <input type="text" class="kb-input" data-action="playpause" readonly placeholder="Presiona una tecla">
+                        </div>
+                        <div class="keybind-row">
+                            <span class="keybind-label">Retroceder:</span>
+                            <input type="text" class="kb-input" data-action="seekback" readonly placeholder="Presiona una tecla">
+                        </div>
+                        <div class="keybind-row">
+                            <span class="keybind-label">Avanzar:</span>
+                            <input type="text" class="kb-input" data-action="seekforward" readonly placeholder="Presiona una tecla">
+                        </div>
+                        <div class="keybind-row">
+                            <span class="keybind-label">Volumen +:</span>
+                            <input type="text" class="kb-input" data-action="volup" readonly placeholder="Presiona una tecla">
+                        </div>
+                        <div class="keybind-row">
+                            <span class="keybind-label">Volumen −:</span>
+                            <input type="text" class="kb-input" data-action="voldown" readonly placeholder="Presiona una tecla">
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top:1.5rem;display:flex;gap:0.5rem;">
+                        <button class="chip-btn" id="s-reset-keybinds">
+                            <span class="material-icons-round" style="font-size:0.9rem">restart_alt</span>
+                            Restablecer atajos
+                        </button>
+                    </div>
+                </div>
+                
+            </div>
+            
+            <!-- ============================================ -->
+            <!-- TAB 8: DISEÑO -->
+            <!-- ============================================ -->
+            <div class="settings-tab-panel" id="tab-layout" role="tabpanel" aria-labelledby="tab-layout">
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">📱 Modo de Diseño</h4>
+                    
+                    <div class="setting-row">
+                        <label for="s-layout-mode" class="setting-label">Modo de diseño</label>
+                        <select id="s-layout-mode" class="setting-select">
+                            <option value="auto">Automático</option>
+                            <option value="mobile">Móvil</option>
+                            <option value="tablet">Tablet</option>
+                            <option value="desktop">Escritorio</option>
+                            <option value="tv">TV</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <span class="setting-label">Dispositivo detectado</span>
+                        <span id="s-device-detected" class="setting-value">Escritorio</span>
+                    </div>
+                    
+                    <div id="layout-warning" class="setting-info" style="display:none;margin-top:1rem;padding:1rem;background:var(--warning-soft);border-left:3px solid var(--warning);border-radius:var(--r-sm);">
+                        ⚠️ El modo manual puede afectar la experiencia en algunos dispositivos.
+                    </div>
+                </div>
+                
+                <div class="setting-section">
+                    <h4 class="setting-section-title">🖥️ Opciones de Pantalla</h4>
+                    
+                    <div class="setting-row">
+                        <label for="s-orientation" class="setting-label">Forzar orientación</label>
+                        <select id="s-orientation" class="setting-select">
+                            <option value="auto">Automático</option>
+                            <option value="landscape">Horizontal</option>
+                            <option value="portrait">Vertical</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <label for="s-control-size" class="setting-label">Tamaño de controles</label>
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex:1;">
+                            <input type="range" id="s-control-size" min="0.8" max="1.5" step="0.1" value="1" class="setting-range">
+                            <span id="s-control-size-val" class="setting-value">1.0×</span>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<!-- ------- MINI REPRODUCTOR ------- -->
+<div class="mini-player" id="miniPlayer" hidden aria-label="Mini reproductor">
+    <div class="mini-player-header">
+        <span class="mini-title">Trvzst Mini</span>
+        <div class="mini-actions">
+            <button class="mini-btn" id="miniPlayBtn" aria-label="Reproducir/Pausar mini">
+                <span class="material-icons-round">pause</span>
+            </button>
+            <button class="mini-btn" id="miniCloseBtn" aria-label="Cerrar mini reproductor">
+                <span class="material-icons-round">close</span>
+            </button>
+        </div>
+    </div>
+    <video id="miniVideo" muted playsinline></video>
+</div>
+
+<!-- ------- TUTORIAL ------- -->
+<!-- Tutorial eliminado para mejorar rendimiento en dispositivos de gama baja -->
+
+<!-- ------- APP PRINCIPAL (con back-btn integrado) ------- -->
+<main class="trvzst-app" id="trvzst-container">
+    <!-- Navbar con back-btn integrado -->
+    <nav class="navbar" id="navbar" role="navigation" aria-label="Navegación del reproductor">
+        <div class="navbar-left">
+    <!-- Botón volver — Fix C4: lee sz_BACK_URL desde localStorage (escrito por player-init.js),
+         no desde window.sz_BACK_URL que nunca se asigna -->
+            <a href="javascript:void(0)"
+               id="backBtn"
+               class="back-btn"
+               aria-label="Volver a la plataforma"
+               onclick="(function(){var url=localStorage.getItem('sz_BACK_URL');if(url){window.location.href=url;}else if(history.length>1){history.back();}else{window.location.href='/';}})()">
+                <span class="material-icons-round" aria-hidden="true">arrow_back</span>
+            </a>
+            <span class="navbar-logo">Trvzst</span>
+            <span class="navbar-badge">ALPHA</span>
+            <span class="navbar-meta" id="navbarMeta" aria-live="polite"></span>
+        </div>
+        <div class="navbar-right">
+            <button class="navbar-btn" id="settingsBtn" aria-label="Ajustes" title="Ajustes del reproductor (P)"><span class="material-icons">tune</span></button>
+            <button class="navbar-btn" id="smartFeaturesBtn" aria-label="Smart Features" title="Panel de Control Inteligente"><span class="material-icons-round">psychology</span></button>
+            <button class="navbar-btn" id="statsBtn" aria-label="Estadísticas de visualización" title="Estadísticas"><span class="material-icons-round">insights</span></button>
+            <button class="navbar-btn navbar-hamburger" id="navHamburgerBtn" aria-label="Menú">
+                <span class="material-icons-round">menu</span>
+            </button>
+            <button class="navbar-btn" id="bookmarksModalBtn" aria-label="Ver marcadores" title="Marcadores">
+                <span class="material-icons-round">bookmarks</span>
+            </button>
+            <!-- Watch Party button removed for performance optimization -->
+            </button>
+            <button class="navbar-btn" id="infoModalBtn" aria-label="Información del video" title="Información">
+                <span class="material-icons-round">info</span>
+            </button>
+            <button class="navbar-btn" id="commentHoverBtn" aria-label="Comentarios" title="Comentarios">
+                <span class="material-icons-round">forum</span>
+                <span class="comment-trigger-badge" id="commentBadge" style="display:none;">0</span>
+            </button>
+            <button class="navbar-btn" id="voiceBtn" aria-label="Control por voz">
+                <span class="material-icons-round">mic</span>
+            </button>
+            <button class="navbar-btn" id="audioModeBtn" aria-label="Modo solo audio">
+                <span class="material-icons-round">headphones</span>
+            </button>
+            <button class="navbar-btn" id="screenshotBtn" aria-label="Captura de pantalla">
+                <span class="material-icons-round">camera_alt</span>
+            </button>
+            <button class="navbar-btn" id="subtitleTestBtn" aria-label="Probar subtítulos" title="Probar subtítulos">
+                <span class="material-icons-round">article</span>
+            </button>
+            <button class="navbar-btn" id="debugModeBtn" aria-label="Modo debug" title="Modo debug">
+                <span class="material-icons-round">bug_report</span>
+            </button>
+            <button class="navbar-btn" id="testingBtn" aria-label="Testing Playground" title="Testing Playground">
+                <span class="material-icons-round">science</span>
+            </button>
+            <div class="navbar-user" id="navbarUser">
+                <div class="navbar-avatar" id="navbarAvatar" aria-hidden="true">👤</div>
+                <div class="navbar-user-info">
+                    <span class="navbar-username" id="navbarUsername">Invitado</span>
+                    <span class="navbar-status" id="navbarStatus">No registrado</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Reproductor -->
+    <section class="player-main" id="playerMain" aria-label="Reproductor de video">
+        <div class="player-container" id="playerContainer">
+            <!-- Gradientes -->
+            <div class="player-gradient-top" aria-hidden="true"></div>
+            <div class="player-gradient-bottom" aria-hidden="true"></div>
+
+            <!-- Video -->
+            <!-- Las fuentes y tracks se inyectan dinámicamente desde CURRENT_VIDEO en trvszt-config.js.
+                 Los valores aquí son FALLBACK que deben coincidir con CURRENT_VIDEO.src y subtitles. -->
+            <video id="trvzst-video" preload="metadata" controlsList="nodownload" playsinline
+                   crossorigin="anonymous" aria-label="Video principal">
+                <source src="videos/arrogancevegeta.mp4" type="video/mp4">
+                <track label="Español" kind="subtitles" srclang="es"
+                       src="/Subs/arrogancevegeta.vtt" default crossorigin="anonymous">
+                <track label="English" kind="subtitles" srclang="en"
+                       src="/Subs/Arrogancevegeta-en.vtt" crossorigin="anonymous">
+                <p>Tu navegador no soporta el elemento <code>video</code>.</p>
+            </video>
+
+            <!-- Reproductor de YouTube (Testing Playground) -->
+            <!-- Un <video> no puede reproducir una URL de YouTube directamente (por eso el
+                 error "no supported source was found"): YouTube requiere la IFrame Player API.
+                 Este contenedor se activa solo cuando se carga una URL de YouTube desde el
+                 Testing Playground; el resto del tiempo permanece oculto y vacío. -->
+            <div id="youtubePlayer" class="youtube-player-container" hidden aria-label="Reproductor de YouTube"></div>
+
+            <!-- Visualizador -->
+            <canvas class="visualizer-canvas" id="visualizerCanvas" aria-hidden="true"></canvas>
+
+            <!-- Bookmarks (indicadores en barra) -->
+            <div class="bookmarks-layer" id="bookmarksLayer" aria-hidden="true"></div>
+
+            <!-- Overlays UI -->
+            <div class="chapter-indicator" id="chapterIndicator" hidden aria-live="polite">
+                <span class="chapter-title" id="chapterTitle"></span>
+                <span class="chapter-time" id="chapterTime"></span>
+            </div>
+
+            <button class="diag-btn" id="diagOverlayBtn" aria-label="Diagnóstico del reproductor">
+                <span class="material-icons-round">health_and_safety</span>
+                <span class="diag-status-dot" id="diagStatusDot" aria-hidden="true"></span>
+            </button>
+
+            <button class="hide-controls-btn" id="hideControlsBtn" aria-label="Ocultar/mostrar controles">
+                <span class="material-icons-round">visibility_off</span>
+            </button>
+
+            <!-- Play overlay -->
+            <div class="play-overlay" id="playOverlay">
+                <button class="play-overlay-btn" id="playOverlayBtn" aria-label="Reproducir">
+                    <span class="material-icons-round">play_arrow</span>
+                </button>
+            </div>
+
+            <!-- Skip toasts -->
+            <div class="skip-toast skip-left" id="skipLeft" aria-hidden="true">
+                <span class="material-icons-round">replay_10</span> -5s
+            </div>
+            <div class="skip-toast skip-right" id="skipRight" aria-hidden="true">
+                <span class="material-icons-round">forward_10</span> +5s
+            </div>
+
+            <!-- Speed tag -->
+            <div class="speed-tag" id="speedTag" hidden aria-live="polite">1×</div>
+
+            <!-- Notificaciones -->
+            <div id="notify-container" role="status" aria-live="polite" aria-atomic="false"></div>
+
+            <!-- Loader -->
+            <div class="loader" id="loader" role="status" aria-label="Cargando"></div>
+
+            <!-- Skeleton Overlay -->
+            <div id="skeletonOverlay" hidden>
+                <div class="skeleton-shimmer skeleton-title"></div>
+                <div class="skeleton-shimmer skeleton-sub" style="margin-top:8px"></div>
+                <div class="skeleton-controls" style="margin-top:20px">
+                    <div class="skeleton-shimmer skeleton-btn"></div>
+                    <div class="skeleton-shimmer skeleton-btn"></div>
+                    <div class="skeleton-shimmer skeleton-btn"></div>
+                    <div class="skeleton-shimmer skeleton-progress"></div>
+                    <div class="skeleton-shimmer skeleton-btn"></div>
+                    <div class="skeleton-shimmer skeleton-btn"></div>
+                </div>
+            </div>
+
+            <!-- Time tooltip -->
+            <div class="time-tooltip" id="timeTooltip" aria-hidden="true">0:00</div>
+
+            <!-- Toast -->
+            <div class="toast-msg" id="toastMsg" aria-live="polite" aria-atomic="true"></div>
+
+            <!-- Error overlay -->
+            <div class="error-overlay" id="errorOverlay" hidden role="alert">
+                <span class="material-icons-round">error_outline</span>
+                <h3>Error al cargar</h3>
+                <p>Probando rutas alternativas...</p>
+                <div class="error-actions">
+                    <button class="error-btn error-btn-primary" id="retryBtn">Reintentar</button>
+                    <button class="error-btn" id="altPathBtn">Ruta alternativa</button>
+                </div>
+            </div>
+
+            <!-- Thumbnail sprite -->
+            <div class="thumbnail-sprite" id="thumbnailSprite" hidden aria-hidden="true">
+                <img id="thumbnailSpriteImg" src="" alt="Vista previa del momento">
+                <span id="thumbnailSpriteTime">0:00</span>
+            </div>
+
+            <!-- Placeholder PiP — [FIX] faltaba class="pip-placeholder":
+                 el CSS (.pip-placeholder) nunca llegaba a aplicarse -->
+            <div id="pipPlaceholder" class="pip-placeholder" hidden>
+                <span class="material-icons-round" style="font-size:3rem">picture_in_picture</span>
+                <span>Reproduciendo en ventana flotante</span>
+            </div>
+
+            <!-- Buffer Mode overlay -->
+            <div id="bufferModeOverlay" hidden role="status" aria-live="polite" aria-label="Cargando video">
+                <span class="buffer-logo">Trvzst</span>
+                <div class="buffer-icon" aria-hidden="true"></div>
+                <p class="buffer-title">Cargando el video...</p>
+                <p class="buffer-subtitle" id="bufferSubtitle">Preparando reproducción sin interrupciones</p>
+                <div style="display:flex;align-items:center;gap:10px;width:min(320px,70vw)">
+                    <div class="buffer-progress-track">
+                        <div class="buffer-progress-fill" id="bufferProgressFill"></div>
+                    </div>
+                    <span class="buffer-pct" id="bufferPct">0%</span>
+                </div>
+                <div class="buffer-status">
+                    <span class="buffer-status-dot" aria-hidden="true"></span>
+                    <span id="bufferStatusText">Descargando...</span>
+                </div>
+                <button class="buffer-cancel-btn" id="bufferCancelBtn" aria-label="Reproducir sin esperar">
+                    Reproducir ahora
+                </button>
+            </div>
+
+            <!-- ------- CONTROLES ------- -->
+            <div class="controls-bar" id="controlsBar" role="toolbar" aria-label="Controles de reproducción">
+                <div class="progress-area">
+                    <div class="progress-track" id="progressTrack">
+                        <div class="progress-buffer" id="bufferFill" aria-hidden="true"></div>
+                        <div class="progress-fill" id="progressFill" aria-hidden="true"></div>
+                        <div class="progress-chapters" id="progressChapters" aria-hidden="true"></div>
+                        <div class="progress-bookmarks" id="progressBookmarks" aria-hidden="true"></div>
+                        <input type="range" class="progress-input" id="progress-bar"
+                               min="0" max="100" step="0.01" value="0"
+                               aria-label="Progreso de reproducción"
+                               style="touch-action:none">
+                    </div>
+                </div>
+
+                <div class="controls-row">
+                    <div class="controls-group group-left">
+                        <button class="ctrl-btn" id="prevVideoBtn" aria-label="Video anterior" disabled>
+                            <span class="material-icons-round">skip_previous</span>
+                        </button>
+                        <button class="ctrl-btn" id="play-pause-btn" aria-label="Reproducir/Pausar">
+                            <span class="material-icons-round">play_arrow</span>
+                        </button>
+                        <button class="ctrl-btn" id="nextVideoBtn" aria-label="Siguiente video" disabled>
+                            <span class="material-icons-round">skip_next</span>
+                        </button>
+                        <button class="ctrl-btn" id="rewindBtn" aria-label="Retroceder 5 segundos">
+                            <span class="material-icons-round">replay_10</span>
+                        </button>
+                        <button class="ctrl-btn" id="forwardBtn" aria-label="Avanzar 5 segundos">
+                            <span class="material-icons-round">forward_10</span>
+                        </button>
+                        <span class="time-label" id="current-time" aria-live="off">00:00</span>
+                        <span class="time-label" aria-hidden="true">/</span>
+                        <span class="time-label" id="total-duration" aria-live="off">00:00</span>
+                    </div>
+
+                    <div class="controls-group group-right">
+                        <div class="volume-wheel" id="volumeWheel" role="slider" aria-label="Volumen"
+                             aria-valuemin="0" aria-valuemax="200" aria-valuenow="100">
+                            <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+                                <circle cx="20" cy="20" r="16" fill="none"
+                                        stroke="rgba(255,255,255,0.15)" stroke-width="3"/>
+                                <circle cx="20" cy="20" r="16" fill="none"
+                                        stroke="var(--accent)" stroke-width="3"
+                                        id="volumeCircle"
+                                        stroke-dasharray="100" stroke-dashoffset="0"
+                                        transform="rotate(-90 20 20)"/>
+                            </svg>
+                            <span class="volume-wheel-value" id="volumeWheelValue" aria-hidden="true">100</span>
+                        </div>
+
+                        <div class="volume-slider-tablet" id="volumeSliderTablet">
+                            <span class="material-icons-round" style="font-size:1rem;color:var(--text-dim)">volume_down</span>
+                            <input type="range" min="0" max="200" value="100" step="1"
+                                   id="volumeSliderTabletInput" aria-label="Volumen">
+                            <span class="material-icons-round" style="font-size:1rem;color:var(--text-dim)">volume_up</span>
+                        </div>
+
+                        <div class="volume-bars-tv" id="volumeBarsTV" aria-label="Volumen" role="meter"
+                             aria-valuenow="100" aria-valuemin="0" aria-valuemax="200">
+                        </div>
+
+                        <input type="range" id="volume-slider" min="0" max="200" value="100"
+                               step="1" style="display:none;" aria-label="Slider de volumen">
+
+                        <button class="ctrl-btn" id="mute-btn" aria-label="Silenciar/Activar sonido">
+                            <span class="material-icons-round">volume_up</span>
+                        </button>
+
+                        <div class="speed-chips-mobile" id="speedChipsMobile" aria-label="Velocidad"></div>
+                        <select class="speed-select" id="speed-select" aria-label="Velocidad de reproducción"></select>
+
+                        <button class="ctrl-btn" id="subtitleToggleBtn" aria-label="Activar/desactivar subtótulos">
+                            <span class="material-icons-round">closed_caption</span>
+                        </button>
+                        <select class="speed-select" id="subtitleLangSelect"
+                                aria-label="Idioma de subtótulos" style="min-width:110px">
+                            <option>Cargandoó</option>
+                        </select>
+                        <!-- FIX: #karaokeToggleBtn ya estaba completamente cableado en
+                             player-init.js (click, sincronización de icono/estado,
+                             aria-pressed) pero el botón nunca existía en el HTML. -->
+                        <button class="ctrl-btn" id="karaokeToggleBtn" aria-label="Activar/desactivar karaoke" aria-pressed="true">
+                            <span class="material-icons-round">mic</span>
+                        </button>
+
+                        <button class="ctrl-btn" id="loopBtn" aria-label="Repetir video">
+                            <span class="material-icons-round">loop</span>
+                        </button>
+                        <button class="ctrl-btn" id="bookmark-btn" aria-label="Aóadir marcador">
+                            <span class="material-icons-round">bookmark_border</span>
+                        </button>
+                        <button class="ctrl-btn" id="fav-btn" aria-label="Aóadir a favoritos">
+                            <span class="material-icons-round">favorite_border</span>
+                        </button>
+                        <button class="ctrl-btn" id="miniPlayerBtn" aria-label="Picture-in-Picture">
+                            <span class="material-icons-round">picture_in_picture</span>
+                        </button>
+                        <button class="ctrl-btn" id="nerdBtn" aria-label="Ver estadósticas">
+                            <span class="material-icons-round">analytics</span>
+                        </button>
+                        <button class="ctrl-btn" id="kbd-map-btn" aria-label="Ver atajos de teclado">
+                            <span class="material-icons-round">keyboard</span>
+                        </button>
+                        <button class="ctrl-btn" id="themeBtn" aria-label="Cambiar tema">
+                            <span class="material-icons-round">brightness_4</span>
+                        </button>
+                        <button class="ctrl-btn" id="cinemaBtn" aria-label="Modo cine oscuro" title="Modo cine oscuro">
+                            <span class="material-icons-round">movie</span>
+                        </button>
+                        <button class="ctrl-btn ctrl-more-btn" id="moreBtn" aria-label="Mós controles" aria-haspopup="true" aria-expanded="false" style="display:none">
+                            <span class="material-icons-round">more_vert</span>
+                        </button>
+                        <div class="ctrl-more-menu" id="moreMenu" hidden>
+                            <button class="ctrl-more-item" id="moreLoop"><span class="material-icons-round">loop</span> Repetir</button>
+                            <button class="ctrl-more-item" id="moreBookmark"><span class="material-icons-round">bookmark_border</span> Marcador</button>
+                            <button class="ctrl-more-item" id="moreNerd"><span class="material-icons-round">analytics</span> Estadósticas</button>
+                            <button class="ctrl-more-item" id="moreMiniPlayer"><span class="material-icons-round">picture_in_picture</span> Mini reproductor</button>
+                            <!-- FIX: _toggleAutoSubtitles() (subtitulos en vivo por
+                                 reconocimiento de voz) estaba completamente
+                                 implementado en player-controls.js pero sin ningun
+                                 boton ni atajo que lo llamara jamas. -->
+                            <button class="ctrl-more-item" id="autoSubsBtn"><span class="material-icons-round">mic_external_on</span> Subtótulos en vivo</button>
+                        </div>
+                        <button class="ctrl-btn" id="fsBtn" aria-label="Pantalla completa">
+                            <span class="material-icons-round">fullscreen</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subtótulos -->
+            <div class="subtitle-overlay" id="subtitleOverlay" aria-live="polite" role="status" aria-atomic="true"></div>
+
+        </div><!-- /player-container -->
+
+        <!-- Info panel (antiguo) -->
+        <aside class="video-info-panel" id="videoInfoPanel" role="complementary" aria-label="Información del video" style="display:none;">
+        </aside>
+
+        <!-- Comentarios (comments-enhanced.js) -->
+        <!-- FIX: comments-enhanced.js y comments-enhanced.css estaban cargados
+             y completos, pero este contenedor no existía en el HTML, así que
+             todo el sistema de comentarios era invisible. Estructura mínima —
+             comments-enhanced.js inyecta él mismo los controles de imagen, el
+             botón "Cargar más" y el badge de notificaciones al iniciar. -->
+        <section id="comments-section" aria-label="Comentarios">
+            <div id="comments-header">
+                <h3>Comentarios <span id="comments-count">0</span></h3>
+            </div>
+
+            <form id="comment-form" hidden>
+                <textarea id="comment-input" rows="3" maxlength="1000"
+                          placeholder="Escribe un comentario..." disabled
+                          aria-label="Escribir comentario"></textarea>
+                <div class="comment-form-actions">
+                    <button type="submit" id="comment-submit">Comentar</button>
+                </div>
+            </form>
+
+            <div id="comments-list"></div>
+
+            <div id="comments-empty" hidden>
+                <span class="material-icons-round" aria-hidden="true">forum</span>
+                <p>Sé el primero en comentar</p>
+            </div>
+        </section>
+
+    </section><!-- /player-main -->
+
+</main><!-- /trvzst-app -->
+
+<!-- Dispositivo -->
+<div class="device-indicator" id="deviceIndicator" aria-live="polite">
+    <span class="material-icons-round" id="deviceIcon" aria-hidden="true">desktop_windows</span>
+    <span id="deviceText">Optimizado para tu dispositivo</span>
+</div>
+
+<!-- ------- BOTTOM SHEETS ------- -->
+<div class="bottom-sheet-backdrop" id="speedSheetBackdrop"></div>
+<div class="bottom-sheet" id="speedBottomSheet" role="dialog" aria-modal="true" aria-labelledby="speedSheetTitle">
+    <div class="bottom-sheet-handle" aria-hidden="true"></div>
+    <div class="bottom-sheet-title" id="speedSheetTitle">Velocidad de reproducción</div>
+    <div id="speedSheetItems"></div>
+</div>
+
+<div class="bottom-sheet-backdrop" id="subsSheetBackdrop"></div>
+<div class="bottom-sheet" id="subsBottomSheet" role="dialog" aria-modal="true" aria-labelledby="subsSheetTitle">
+    <div class="bottom-sheet-handle" aria-hidden="true"></div>
+    <div class="bottom-sheet-title" id="subsSheetTitle">Idioma de subtótulos</div>
+    <div id="subsSheetItems"></div>
+</div>
+
+<div class="bottom-sheet-backdrop" id="navSheetBackdrop"></div>
+<div class="bottom-sheet" id="navBottomSheet" role="dialog" aria-modal="true" aria-labelledby="navSheetTitle">
+    <div class="bottom-sheet-handle" aria-hidden="true"></div>
+    <div class="bottom-sheet-title" id="navSheetTitle">Opciones</div>
+    <!-- Items fijos del menó -->
+    <button class="bottom-sheet-item" id="navSheetInfo"><span class="material-icons-round">info</span> Información del video</button>
+    <button class="bottom-sheet-item" id="navSheetAudio"><span class="material-icons-round">headphones</span> Modo solo audio</button>
+    <button class="bottom-sheet-item" id="navSheetScreenshot"><span class="material-icons-round">camera_alt</span> Captura de pantalla</button>
+    <button class="bottom-sheet-item" id="navSheetTheme"><span class="material-icons-round">brightness_4</span> Cambiar tema</button>
+    <button class="bottom-sheet-item" id="navSheetPlaylist"><span class="material-icons-round">queue_music</span> Playlists</button>
+    <button class="bottom-sheet-item" id="navSheetSettings"><span class="material-icons-round">tune</span> Ajustes</button>
+    <button class="bottom-sheet-item" id="navSheetLayout"><span class="material-icons-round">dashboard</span> Modo de interfaz</button>
+    <!-- Items de overflow de la navbar (inyectados dinómicamente) -->
+    <div id="navOverflowItems"></div>
+</div>
+
+<!-- SW update -->
+<div id="swUpdateToast" hidden>
+    <span class="material-icons-round" style="color:var(--accent)">system_update</span>
+    <span>Nueva versión disponible</span>
+    <button onclick="location.reload()">Actualizar</button>
+    <button onclick="this.closest('#swUpdateToast').hidden=true"><span class="material-icons-round">close</span></button>
+</div>
+
+<!-- ------- SCRIPTS ------- -->
+
+<!-- Scripts del reproductor (orden de carga consolidado) -->
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- CORE SYSTEM (15 archivos) -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<script src="js/theme-init.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="js/trvszt-config.js" defer></script>
+<script src="js/player-logger.js" defer></script>
+<script src="js/player-cleanup-manager.js" defer></script> <!-- Gestor de limpieza de recursos -->
+<script src="js/i18n.js" defer></script>
+<script src="js/player-supabase.js" defer></script>
+<script src="js/player-storage.js" defer></script>
+<script src="js/player-core.js" defer></script>
+<script src="js/player-controls.js" defer></script>
+<!-- Módulos reconstruidos: navbar, overlays, features (EQ/marcadores/device)
+     y VideoManager (cascada multi-fuente) — cargados antes de player-init -->
+<script src="js/player-navbar.js" defer></script>
+<script src="js/player-overlays.js" defer></script>
+<script src="js/player-features.js" defer></script>
+<script src="js/player-video-manager.js" defer></script>
+<script src="js/player-init.js" defer></script>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- SUBTITLE SYSTEM (2 archivos consolidados) -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<script src="js/subtitle-system.js"></script> <!-- Nuclear + Intelligence Enhanced consolidado -->
+<script src="js/subtitle-parser.js" defer></script>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- TESTING & UTILITIES (2 archivos) -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<script src="js/testing-playground.js" defer></script>
+<script src="js/cine-nocturno.js" defer></script>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- COMMENTS SYSTEM (1 archivo) -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<script src="js/comments-enhanced.js" defer></script>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- AUDIO & VIDEO FEATURES (3 archivos - equalizer.js eliminado, reemplazado por audio-advanced.js) -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<script src="js/speed-pitch-sync.js" defer></script>
+<script src="js/snapshot-editor.js" defer></script>
+<script src="js/stats-ui.js" defer></script>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- 🆕 NUEVOS MÓDULOS AVANZADOS (audio-advanced.js mantenido - EQ 10 bandas) -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- Módulos eliminados: video-effects.js, ai-features.js (performance optimization) -->
+<script src="js/audio-advanced.js" defer></script> <!-- EQ 10 bandas, compresor, reverb, delay -->
+
+<script>
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('DOMContentLoaded', () => {
+        // -- Sistema de overflow de navbar --
+        // Detecta quó botones no caben y los mueve al bottom-sheet de menó
+        const navbar        = document.getElementById('navbar');
+        const navbarRight   = navbar?.querySelector('.navbar-right');
+        const hamburger     = document.getElementById('navHamburgerBtn');
+        const navSheet      = document.getElementById('navBottomSheet');
+        const navSheetItems = navSheet?.querySelector('.bottom-sheet-items-overflow');
+
+        if (!navbar || !navbarRight || !hamburger) return;
+
+        // Botones que SIEMPRE se muestran (nunca van al overflow)
+        const alwaysVisible = new Set([
+            'settingsBtn', 'navHamburgerBtn'
+        ]);
+
+        // Crear contenedor de items de overflow en el bottom-sheet si no existe
+        let overflowContainer = document.getElementById('navOverflowItems');
+        if (!overflowContainer && navSheet) {
+            overflowContainer = document.createElement('div');
+            overflowContainer.id = 'navOverflowItems';
+            navSheet.appendChild(overflowContainer);
+        }
+
+        // Mapa: id botón ? label para el bottom-sheet
+        const btnLabels = {
+            bookmarksModalBtn: 'Marcadores',
+            // watchPartyBtn removed for performance optimization
+            infoModalBtn:      'Información del video',
+            voiceBtn:          'Control por voz',
+            audioModeBtn:      'Modo solo audio',
+            screenshotBtn:     'Captura de pantalla',
+            subtitleTestBtn:   'Probar subtótulos',
+            debugModeBtn:      'Modo debug',
+            testingBtn:        'Testing Playground',
+        };
+        const btnIcons = {
+            bookmarksModalBtn: 'bookmarks',
+            // watchPartyBtn removed for performance optimization
+            infoModalBtn:      'info',
+            voiceBtn:          'mic',
+            audioModeBtn:      'headphones',
+            screenshotBtn:     'camera_alt',
+            subtitleTestBtn:   'article',
+            debugModeBtn:      'bug_report',
+            testingBtn:        'science',
+        };
+
+        function measureOverflow() {
+            if (!navbarRight || !hamburger) return;
+
+            // Resetear: mostrar todos
+            const allBtns = Array.from(navbarRight.querySelectorAll('.navbar-btn:not(#navHamburgerBtn)'));
+            allBtns.forEach(btn => {
+                btn.classList.remove('navbar-overflow-hidden');
+                btn.style.display = '';
+            });
+            hamburger.classList.remove('visible');
+            if (overflowContainer) overflowContainer.innerHTML = '';
+
+            // Dar un tick para que el navegador recalcule
+            requestAnimationFrame(() => {
+                const navbarW    = navbar.offsetWidth;
+                const leftW      = navbar.querySelector('.navbar-left')?.offsetWidth || 0;
+                const availableW = navbarW - leftW - 16; // 16px gap mónimo
+
+                let usedW = 0;
+                let hasOverflow = false;
+
+                // Medir cada botón (derecha a izquierda excepto usuario)
+                const userEl = document.getElementById('navbarUser');
+                if (userEl) usedW += userEl.offsetWidth + 8;
+
+                // Siempre incluir settingsBtn
+                const settingsBtn = document.getElementById('settingsBtn');
+                if (settingsBtn) usedW += settingsBtn.offsetWidth + 4;
+
+                // Incluir siempre el hamburger (aunque estó oculto, reserva espacio)
+                usedW += hamburger.offsetWidth + 4;
+
+                allBtns.forEach(btn => {
+                    if (alwaysVisible.has(btn.id)) return;
+                    const bw = btn.offsetWidth + 4;
+                    if (usedW + bw > availableW) {
+                        // Mover al overflow
+                        btn.classList.add('navbar-overflow-hidden');
+                        hasOverflow = true;
+
+                        if (overflowContainer && btnLabels[btn.id]) {
+                            const item = document.createElement('button');
+                            item.className = 'bottom-sheet-item';
+                            item.innerHTML = `<span class="material-icons-round">${btnIcons[btn.id] || 'settings'}</span> ${btnLabels[btn.id]}`;
+                            item.addEventListener('click', () => {
+                                // Cerrar sheet y disparar clic en el botón original
+                                document.getElementById('navSheetBackdrop')?.classList.remove('open');
+                                navSheet?.classList.remove('open');
+                                btn.click();
+                            });
+                            overflowContainer.appendChild(item);
+                        }
+                    } else {
+                        usedW += bw;
+                    }
+                });
+
+                // Mostrar/ocultar hamburger
+                if (hasOverflow) {
+                    hamburger.classList.add('visible');
+                } else {
+                    hamburger.classList.remove('visible');
+                }
+            });
+        }
+
+        // Ejecutar al cargar y en resize
+        measureOverflow();
+        const ro = new ResizeObserver(measureOverflow);
+        ro.observe(navbar);
+
+        // El hamburger lo maneja player-init.js con openSheet/closeSheet.
+        // Solo necesitamos cerrar el sheet al hacer click en items de overflow,
+        // lo cual ya está manejado en el listener de cada item arriba.
+    });
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- FIN DE SCRIPTS - TOTAL: ~27 ARCHIVOS JS (23 originales + 4 reconstruidos) -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+
+</body>
+</html>

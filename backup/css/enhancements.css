@@ -1,0 +1,427 @@
+/**
+ * Enhancements CSS — Estilos para las mejoras implementadas
+ * 
+ * - Estilos para Testing Playground Extended
+ * - Estilos para Subtitle Intelligence
+ * - Estilos para navbar mejorada
+ * - Ajustes de opacidad normales
+ */
+
+/* ═══════════════════════════════════════════════════════════
+   OPACIDAD NORMAL - Sin personalización
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+    /* Opacidades normales por defecto */
+    --bg-opacity: 0.85;
+    --icon-opacity: 1;
+    --hover-opacity: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TESTING PLAYGROUND - Estilos adicionales
+   ═══════════════════════════════════════════════════════════ */
+
+.testing-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.testing-label {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.chip-select {
+    padding: 0.5rem 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.chip-select:hover {
+    border-color: var(--accent);
+    background: var(--hover);
+}
+
+.chip-select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.1);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SUBTITLE INTELLIGENCE - Posicionamiento dinámico
+   ═══════════════════════════════════════════════════════════ */
+
+#subtitleOverlay {
+    transition: transform 0.3s ease, opacity 0.2s ease;
+    will-change: transform;
+}
+
+#subtitleOverlay.collision-mode {
+    opacity: 0.7;
+}
+
+#subtitleOverlay.fullscreen-mode {
+    font-size: var(--subtitle-fs-size, 1.6rem);
+}
+
+/* Ajuste de tamaño de subtítulos según configuración */
+#subtitleOverlay:not(.fullscreen-mode) {
+    font-size: var(--subtitle-regular-size, 1rem);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   NAVBAR ENHANCED - Mejoras visuales
+   ═══════════════════════════════════════════════════════════ */
+
+.nav-btn,
+.navbar-btn {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.nav-btn:hover,
+.navbar-btn:hover {
+    transform: translateY(-2px);
+    background: var(--hover);
+}
+
+.nav-btn:active,
+.navbar-btn:active {
+    transform: translateY(0);
+}
+
+/* Botón legacy settings */
+#legacySettingsBtn {
+    position: relative;
+}
+
+#legacySettingsBtn::after {
+    content: 'Legacy';
+    position: absolute;
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    white-space: nowrap;
+}
+
+#legacySettingsBtn:hover::after {
+    opacity: 1;
+}
+
+/* User display mejorado */
+.user-display {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.user-display:hover {
+    background: var(--hover);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   WELCOME MESSAGE - Modal de atajos mejorado
+   ═══════════════════════════════════════════════════════════ */
+
+.kbd-info-section {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--border);
+}
+
+.info-card {
+    background: var(--surface);
+    padding: 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    transition: all 0.3s ease;
+}
+
+.info-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+.info-card ul li {
+    margin-bottom: 0.3rem;
+}
+
+.info-card strong {
+    color: var(--text);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SETTINGS PANEL - Ajustes extendidos
+   ═══════════════════════════════════════════════════════════ */
+
+.settings-section {
+    margin-bottom: 2rem;
+}
+
+.settings-section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.settings-row:last-child {
+    border-bottom: none;
+}
+
+.settings-label {
+    flex: 1;
+}
+
+.settings-label strong {
+    color: var(--text);
+    font-weight: 500;
+}
+
+.settings-label-sub {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-top: 0.25rem;
+}
+
+.settings-control {
+    flex-shrink: 0;
+}
+
+.settings-select {
+    min-width: 200px;
+    padding: 0.5rem 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.settings-select:hover {
+    border-color: var(--accent);
+}
+
+.settings-select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.1);
+}
+
+.range-slider {
+    width: 200px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    outline: none;
+    -webkit-appearance: none;
+}
+
+.range-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.range-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.2);
+}
+
+.range-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+}
+
+.range-slider::-moz-range-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.2);
+}
+
+.toggle-switch {
+    width: 48px;
+    height: 24px;
+    background: var(--border);
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.toggle-switch::after {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: white;
+    top: 3px;
+    left: 3px;
+    transition: all 0.3s ease;
+}
+
+.toggle-switch[data-active="true"],
+.toggle-switch.active {
+    background: var(--accent);
+}
+
+.toggle-switch[data-active="true"]::after,
+.toggle-switch.active::after {
+    left: 27px;
+}
+
+.os-display {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+.warning-badge {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    background: rgba(245, 158, 11, 0.2);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    border-radius: 4px;
+    color: #f59e0b;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-left: 0.5rem;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ANIMATIONS
+   ═══════════════════════════════════════════════════════════ */
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(100px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideOutDown {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(100px);
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+    .settings-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .settings-control {
+        width: 100%;
+    }
+    
+    .settings-select,
+    .range-slider {
+        width: 100%;
+    }
+    
+    .kbd-info-section {
+        padding: 1rem;
+    }
+    
+    .info-card {
+        padding: 0.75rem;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DARK THEME ADJUSTMENTS
+   ═══════════════════════════════════════════════════════════ */
+
+[data-theme="amoled"] .info-card,
+.amoled-theme .info-card {
+    background: rgba(20, 20, 30, 0.5);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="amoled"] .settings-select,
+.amoled-theme .settings-select,
+[data-theme="amoled"] .chip-select,
+.amoled-theme .chip-select {
+    background: rgba(20, 20, 30, 0.5);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="amoled"] .os-display,
+.amoled-theme .os-display {
+    background: rgba(20, 20, 30, 0.5);
+    border-color: rgba(255, 255, 255, 0.1);
+}

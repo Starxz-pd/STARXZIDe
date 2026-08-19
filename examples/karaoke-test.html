@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karaoke System Test - Trvzst Player</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1a1a2e;
+            color: #eee;
+        }
+        h1 { color: #64ffda; }
+        .test-section {
+            background: #16213e;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid #0f3460;
+        }
+        .karaoke-preview {
+            background: #0f0f23;
+            padding: 30px;
+            text-align: center;
+            font-size: 24px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .karaoke-fragment {
+            color: #888;
+            transition: all 0.15s ease;
+        }
+        .karaoke-fragment.active {
+            color: #64ffda;
+            font-weight: bold;
+            text-shadow: 0 0 10px #64ffda;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        button {
+            padding: 10px 20px;
+            background: #64ffda;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background: #4fd1c5; }
+        .info {
+            background: #2d3748;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        code {
+            background: #4a5568;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎤 Karaoke System Test</h1>
+    
+    <div class="test-section">
+        <h2>Karaoke Preview</h2>
+        <div class="karaoke-preview" id="karaokeDisplay">
+            <span class="karaoke-fragment">Hello</span> 
+            <span class="karaoke-fragment">world</span> 
+            <span class="karaoke-fragment">!</span>
+        </div>
+        
+        <div class="controls">
+            <button onclick="testKaraoke()">▶ Test Animation</button>
+            <button onclick="resetKaraoke()">↺ Reset</button>
+        </div>
+        
+        <div class="info">
+            <strong>Current Time:</strong> <span id="currentTime">0.00</span>s | 
+            <strong>Active Fragment:</strong> <span id="activeFragment">None</span>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Karaoke Metadata Example</h2>
+        <div class="info">
+            <p>The karaoke system uses embedded JSON metadata in VTT comments:</p>
+            <pre style="background: #1a1a2e; padding: 10px; border-radius: 4px; overflow-x: auto;">
+&lt;!-- KARAOKE:[
+  {"text":"Hello","start":0,"duration":0.25,"type":"fill"},
+  {"text":"world","start":0.25,"duration":0.30,"type":"fill"},
+  {"text":"!","start":0.55,"duration":0.20,"type":"fill"}
+] --&gt;</pre>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>ASS File Format</h2>
+        <div class="info">
+            <p>Karaoke timing in ASS files uses <code>\k</code> tags:</p>
+            <pre style="background: #1a1a2e; padding: 10px; border-radius: 4px; overflow-x: auto;">
+Dialogue: 0,0:00:01.00,0:00:04.00,Default,,0,0,0,,{\k25}Hello {\k30}world {\k20}!</pre>
+            <p><strong>Tags:</strong></p>
+            <ul>
+                <li><code>\kXX</code> - Fill karaoke (XX in centiseconds)</li>
+                <li><code>\KXX</code> - Fill karaoke (XX in deciseconds)</li>
+                <li><code>\koXX</code> - Outline karaoke (XX in centiseconds)</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Integration Status</h2>
+        <div class="info">
+            <ul>
+                <li>✅ Enhanced ASS/SSA parser with karaoke extraction</li>
+                <li>✅ KaraokeSystem class for management</li>
+                <li>✅ CSS styling for fragment highlighting</li>
+                <li>✅ Settings panel integration</li>
+                <li>✅ Performance optimized (50ms updates)</li>
+                <li>✅ Accessibility support (color + font-weight)</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Usage Instructions</h2>
+        <div class="info">
+            <ol>
+                <li>Create ASS subtitles with karaoke tags using Aegisub</li>
+                <li>Load the ASS file in Trvzst Player</li>
+                <li>Enable karaoke in Settings → Subtitles → "Resaltado de palabras (karaoke)"</li>
+                <li>Play the video to see word-by-word highlighting</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Test karaoke animation
+        let animationInterval = null;
+        let currentTime = 0;
+        
+        const fragments = [
+            { text: "Hello", start: 0, duration: 0.25 },
+            { text: "world", start: 0.25, duration: 0.30 },
+            { text: "!", start: 0.55, duration: 0.20 }
+        ];
+        
+        function testKaraoke() {
+            if (animationInterval) return;
+            
+            currentTime = 0;
+            const totalDuration = fragments.reduce((sum, f) => sum + f.duration, 0);
+            
+            animationInterval = setInterval(() => {
+                currentTime += 0.05; // 50ms updates
+                
+                // Update display
+                updateDisplay();
+                
+                // Stop animation when complete
+                if (currentTime >= totalDuration + 0.5) {
+                    clearInterval(animationInterval);
+                    animationInterval = null;
+                }
+            }, 50);
+        }
+        
+        function updateDisplay() {
+            const display = document.getElementById('karaokeDisplay');
+            const timeDisplay = document.getElementById('currentTime');
+            const activeDisplay = document.getElementById('activeFragment');
+            
+            // Build HTML with active states
+            let html = '';
+            let activeIndex = -1;
+            
+            fragments.forEach((fragment, index) => {
+                const isActive = currentTime >= fragment.start && currentTime < (fragment.start + fragment.duration);
+                if (isActive) activeIndex = index;
+                const className = isActive ? 'karaoke-fragment active' : 'karaoke-fragment';
+                html += `<span class="${className}">${fragment.text}</span> `;
+            });
+            
+            display.innerHTML = html;
+            timeDisplay.textContent = currentTime.toFixed(2);
+            activeDisplay.textContent = activeIndex >= 0 ? fragments[activeIndex].text : 'None';
+        }
+        
+        function resetKaraoke() {
+            if (animationInterval) {
+                clearInterval(animationInterval);
+                animationInterval = null;
+            }
+            currentTime = 0;
+            updateDisplay();
+        }
+        
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>

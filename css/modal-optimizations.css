@@ -1,0 +1,373 @@
+/* ============================================================
+   MODAL & PANEL OPTIMIZATIONS — Anti-Lag System
+   · Preparación de capas GPU antes de mostrar
+   · Backdrop-filter aplicado progresivamente
+   · Transiciones suaves sin bloqueo del thread principal
+   ============================================================ */
+
+/* ── Preparación GPU para modales (cuando están ocultos) ── */
+.modal[hidden],
+.bottom-sheet:not(.open),
+.modal-panel[hidden] {
+    /* Preparar capas GPU mientras están ocultos */
+    will-change: transform, opacity;
+    contain: layout style paint;
+}
+
+/* ── Modal backdrop — Optimizado ── */
+.modal-backdrop {
+    /* NO aplicar backdrop-filter inmediatamente */
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transition: 
+        opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+        backdrop-filter 0.15s cubic-bezier(0.4, 0, 0.2, 1) 0.1s;
+}
+
+/* Aplicar blur DESPUÉS del fade-in inicial */
+.modal:not([hidden]) .modal-backdrop {
+    backdrop-filter: blur(12px) saturate(0.8);
+    -webkit-backdrop-filter: blur(12px) saturate(0.8);
+}
+
+/* ── Modal panel — Renderizado lazy ── */
+.modal-panel {
+    /* Inicialmente sin blur pesado */
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    
+    /* Preparación de capa GPU */
+    will-change: transform, opacity, backdrop-filter;
+    contain: layout style paint;
+    
+    /* Transición suave del blur */
+    transition: 
+        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        backdrop-filter 0.2s cubic-bezier(0.4, 0, 0.2, 1) 0.15s;
+}
+
+/* Aplicar blur DESPUÉS de aparecer */
+.modal:not([hidden]) .modal-panel {
+    backdrop-filter: blur(32px) saturate(1.3);
+    -webkit-backdrop-filter: blur(32px) saturate(1.3);
+}
+
+/* ── Bottom sheets — Misma optimización ── */
+.bottom-sheet {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    will-change: transform;
+    contain: layout style paint;
+    transition: 
+        transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+        backdrop-filter 0.2s cubic-bezier(0.4, 0, 0.2, 1) 0.1s;
+}
+
+.bottom-sheet.open {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+/* ── Navbar — Optimización similar ── */
+.navbar {
+    will-change: transform;
+    contain: layout style paint;
+}
+
+/* ── Controls bar — Pre-compositing ── */
+.controls-bar {
+    will-change: transform, opacity;
+    contain: layout style paint;
+    
+    /* Optimización: usar transform3d para forzar capa GPU */
+    transform: translateZ(0);
+}
+
+/* ── Performance mode — Sin blur en absoluto ── */
+body.performance-mode .modal-backdrop,
+body.performance-mode .modal-panel,
+body.performance-mode .bottom-sheet,
+body.performance-mode .navbar,
+body.performance-mode .controls-bar,
+body.performance-mode .glass {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    
+    /* Fallback: fondo sólido */
+    background: rgba(0, 0, 0, 0.95) !important;
+}
+
+body.performance-mode .modal-backdrop {
+    background: rgba(0, 0, 0, 0.85) !important;
+}
+
+/* ── Optimización de contenido modal ── */
+.modal:not([hidden]) .modal-panel > * {
+    /* Lazy render: solo renderizar contenido visible */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 500px;
+}
+
+/* ── Animación de entrada optimizada ── */
+@keyframes modalFadeIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.96) translateZ(0);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateZ(0);
+    }
+}
+
+.modal:not([hidden]) .modal-panel {
+    animation: modalFadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Reducir complejidad en dispositivos low-end ── */
+@media (max-width: 768px) {
+    .modal-panel,
+    .bottom-sheet {
+        /* Blur más ligero en móviles */
+        backdrop-filter: blur(16px) !important;
+        -webkit-backdrop-filter: blur(16px) !important;
+    }
+}
+
+/* ── Forzar compositing de capas críticas ── */
+.modal,
+.modal-backdrop,
+.modal-panel,
+.bottom-sheet,
+.navbar,
+.controls-bar {
+    /* Forzar capa GPU independiente */
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+/* ── Optimización para GPUs débiles ── */
+@supports not (backdrop-filter: blur(1px)) {
+    /* Si no soporta backdrop-filter, usar fondos sólidos directamente */
+    .modal-backdrop { background: rgba(0, 0, 0, 0.9) !important; }
+    .modal-panel { background: rgba(16, 16, 24, 0.98) !important; }
+    .bottom-sheet { background: rgba(12, 12, 18, 0.98) !important; }
+}
+
+/* ── Prevenir layout shifts durante animación ── */
+.modal[hidden] {
+    display: none !important;
+    pointer-events: none !important;
+}
+
+.modal:not([hidden]) {
+    display: flex !important;
+}
+
+/* ── Optimización de scrolling interno ── */
+.modal-panel {
+    /* Scroll suave y optimizado */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ── Prevenir repaints innecesarios ── */
+.modal-panel::before,
+.modal-panel::after {
+    /* Estos pseudo-elementos pueden causar repaints */
+    will-change: transform;
+    contain: layout style paint;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   BOTTOM SHEET OPTIMIZATIONS — Ultra Smooth
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Preparación de Bottom Sheets ── */
+.bottom-sheet {
+    /* Forzar capa GPU independiente */
+    transform: translate3d(0, 100%, 0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    
+    /* Optimización de contenido */
+    contain: layout style paint;
+    content-visibility: auto;
+    
+    /* Will-change solo cuando está cerrando/abriendo */
+    will-change: auto;
+}
+
+/* Durante la transición */
+.bottom-sheet.opening,
+.bottom-sheet.closing {
+    will-change: transform;
+}
+
+/* Cuando está abierto, sin will-change */
+.bottom-sheet.open {
+    transform: translate3d(0, 0, 0);
+    will-change: auto;
+}
+
+/* ── Bottom Sheet Backdrop ── */
+.bottom-sheet-backdrop {
+    /* Sin blur por defecto, se aplica progresivamente */
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* Forzar compositing */
+    transform: translateZ(0);
+    backface-visibility: hidden;
+}
+
+.bottom-sheet-backdrop.open {
+    /* Aplicar blur ligero DESPUÉS de fade-in */
+    animation: backdropBlurIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) 0.1s forwards;
+}
+
+@keyframes backdropBlurIn {
+    from {
+        backdrop-filter: blur(0px);
+        -webkit-backdrop-filter: blur(0px);
+    }
+    to {
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
+}
+
+/* ── Optimización de contenido del Sheet ── */
+.bottom-sheet-content {
+    /* Lazy render del contenido */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 300px;
+    
+    /* Scroll optimizado */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ── Items del Bottom Sheet ── */
+.bottom-sheet-item {
+    /* Compositing individual */
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    
+    /* Transición suave */
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* ── Performance Mode: Sin efectos pesados ── */
+body.performance-mode .bottom-sheet,
+body.low-perf-mode .bottom-sheet {
+    /* Sin blur ni transformaciones 3D complejas */
+    transform: translateY(100%);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+body.performance-mode .bottom-sheet.open,
+body.low-perf-mode .bottom-sheet.open {
+    transform: translateY(0);
+}
+
+body.performance-mode .bottom-sheet-backdrop,
+body.low-perf-mode .bottom-sheet-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(0, 0, 0, 0.85) !important;
+}
+
+/* ── Animación de entrada optimizada ── */
+@keyframes sheetSlideUp {
+    from {
+        transform: translate3d(0, 100%, 0);
+        opacity: 0.8;
+    }
+    to {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
+}
+
+.bottom-sheet.open {
+    animation: sheetSlideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Prevenir layout shift ── */
+.bottom-sheet:not(.open) {
+    pointer-events: none !important;
+    visibility: hidden;
+}
+
+.bottom-sheet.open {
+    pointer-events: auto !important;
+    visibility: visible;
+}
+
+/* ── Mobile optimizations ── */
+@media (max-width: 768px) {
+    .bottom-sheet {
+        /* Blur más ligero en móviles */
+        backdrop-filter: blur(6px) !important;
+        -webkit-backdrop-filter: blur(6px) !important;
+    }
+    
+    .bottom-sheet-backdrop.open {
+        animation: backdropBlurInMobile 0.3s cubic-bezier(0.4, 0, 0.2, 1) 0.1s forwards;
+    }
+    
+    @keyframes backdropBlurInMobile {
+        from {
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+        }
+        to {
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   NAVBAR OVERFLOW MENU OPTIMIZATION
+   ══════════════════════════════════════════════════════════════ */
+
+#navBottomSheet {
+    /* Optimización específica para el menú de overflow */
+    contain: strict;
+}
+
+#navOverflowItems {
+    /* Lazy render de items */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 200px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SPEED SELECT OPTIMIZATION
+   ══════════════════════════════════════════════════════════════ */
+
+.speed-options-panel,
+.speed-select-dropdown {
+    /* Preparación GPU */
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+    
+    /* Compositing */
+    contain: layout style paint;
+}
+
+/* Limpiar will-change cuando está visible */
+.speed-options-panel.visible,
+.speed-select-dropdown.open {
+    will-change: auto;
+}

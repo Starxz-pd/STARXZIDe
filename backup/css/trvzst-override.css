@@ -1,0 +1,87 @@
+/* trvzst-override.css – Modern design overrides */
+/* Ensure this file is loaded after trvzst-design.css */
+
+/* Navbar – glassmorphism and enhanced interactions */
+.navbar {
+  background: rgba(20, 12, 30, 0.6); /* dark translucent backdrop */
+  backdrop-filter: blur(12px) saturate(150%);
+  border-bottom: 1px solid var(--border-dark);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.25);
+  color: var(--text-dark);
+  transition: background var(--duration-medium) var(--ease-out), transform var(--duration-short) var(--ease-out);
+}
+
+.navbar:hover {
+  background: rgba(20, 12, 30, 0.8);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 30px rgba(0,0,0,0.35);
+}
+
+/* Control bar – refined button styling */
+.control-bar {
+  background: rgba(20, 12, 30, 0.6);
+  backdrop-filter: blur(12px) saturate(150%);
+  border-top: 1px solid var(--border-dark);
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.2);
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+}
+
+.control-bar button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 0.6rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition: background var(--duration-short) var(--ease-out), transform var(--duration-short) var(--ease-out);
+}
+.control-bar button:hover {
+  background: var(--accent-dark, #b04dd0);
+  transform: translateY(-2px);
+}
+
+/* Primary buttons – reuse design variables */
+button,
+.btn,
+.btn-primary {
+  background: var(--primary);
+  color:#fff;
+  border:none;
+  border-radius:0.6rem;
+  padding:0.45rem 0.9rem;
+  cursor:pointer;
+  transition: background var(--duration-short) var(--ease-out), transform var(--duration-short) var(--ease-out);
+}
+button:hover,
+.btn:hover {
+  background: var(--accent);
+  transform: translateY(-2px);
+}
+
+/* Toggle switch – align with design variables */
+.toggle {
+  position:relative;
+  width:2.6rem;
+  height:1.4rem;
+}
+.toggle .slider {
+  background: var(--bg-light);
+}
+.toggle input:checked + .slider {
+  background: var(--accent);
+}
+
+/* Responsive tweaks – already in design but reinforce */
+@media (max-width: 768px) {
+  .navbar,
+  .control-bar {
+    flex-direction:column;
+    align-items:stretch;
+    gap:0.5rem;
+  }
+}

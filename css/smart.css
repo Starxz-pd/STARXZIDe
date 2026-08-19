@@ -1,0 +1,368 @@
+/* ═══════════════════════════════════════════════════════════
+   TRVZST SMART — Fase 5 (identidad propia)
+   Continuar viendo · Faros de tiempo · Modo Detalle ·
+   Centro de actividad · Modo TV inmersivo · Perfil de rendimiento
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Continuar viendo inteligente ── */
+.smart-continue-chip {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(var(--navbar-h, 48px) + 92px);
+    z-index: calc(var(--z-controls, 10) + 1);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: min(90vw, 480px);
+    padding: 9px 18px 9px 9px;
+    border-radius: var(--radius-full, 9999px);
+    border: 1px solid var(--border-strong);
+    background: rgba(10, 12, 17, .92);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: .9rem;
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+    animation: smartChipIn .35s var(--ease-out);
+    transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+}
+.smart-continue-chip:hover {
+    transform: translateX(-50%) translateY(-2px) scale(1.03);
+    box-shadow: var(--shadow-lg);
+}
+.smart-continue-chip b { color: var(--accent); font-weight: var(--fw-semi); }
+.smart-continue-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.smart-continue-pct { color: var(--text-dim); font-size: .8rem; flex: none; }
+.smart-continue-icon {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent); color: var(--on-accent);
+    display: grid; place-items: center; font-size: .75rem; flex: none;
+    box-shadow: 0 0 12px var(--accent-glow);
+}
+@keyframes smartChipIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(14px); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ── Faros de tiempo ── */
+.faro-marker {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--on-accent);
+    box-shadow: 0 0 0 2px var(--accent-glow), 0 0 12px var(--accent-glow);
+    cursor: pointer;
+    padding: 0;
+    z-index: 10;
+    pointer-events: auto;
+    transition: transform var(--t-fast) var(--ease-out);
+}
+.faro-marker:hover { transform: translate(-50%, -50%) scale(1.4); }
+.progress-track .chapter-marker { cursor: pointer; }
+
+/* ── Modo Detalle (panel lateral) ── */
+.detail-panel {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: min(380px, 88vw);
+    z-index: calc(var(--z-thumb, 25) + 1);
+    background: var(--surface-solid);
+    border-left: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    animation: smartPanelIn .3s var(--ease-out);
+}
+@keyframes smartPanelIn {
+    from { transform: translateX(46px); opacity: 0; }
+    to   { transform: translateX(0);    opacity: 1; }
+}
+.detail-panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border);
+}
+.detail-panel-header h3 { font-size: var(--fs-md); margin: 0; color: var(--text); }
+.detail-panel-body { flex: 1; overflow-y: auto; padding: 14px 16px; }
+.detail-section { margin-bottom: 22px; }
+.detail-section h4 {
+    font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em;
+    color: var(--text-faint); margin: 0 0 8px; font-weight: var(--fw-semi);
+}
+.detail-section > p { margin: 0; color: var(--text-dim); line-height: 1.55; font-size: var(--fs-sm); }
+.detail-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.detail-stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 10px;
+}
+.detail-stat span {
+    display: block; font-size: .72rem; color: var(--text-faint);
+    text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px;
+}
+.detail-stat b { font-size: var(--fs-sm); color: var(--text); font-weight: var(--fw-semi); }
+.detail-subs { display: flex; flex-direction: column; gap: 6px; }
+.detail-sub {
+    text-align: left; padding: 8px 12px; border-radius: var(--radius-sm);
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    font-size: var(--fs-sm); cursor: pointer;
+    transition: border-color var(--t-fast), background var(--t-fast);
+}
+.detail-sub:hover { border-color: var(--accent); background: var(--accent-soft); }
+.detail-sub.current { border-color: var(--accent); color: var(--accent); }
+.detail-empty { color: var(--text-faint); font-size: var(--fs-sm); }
+
+/* ── Centro de actividad ── */
+.activity-panel { display: none; padding-top: 4px; }
+.activity-panel.active { display: block; }
+.activity-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 6px;
+    border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer;
+    transition: border-color var(--t-fast), background var(--t-fast), transform var(--t-fast);
+}
+.activity-item:hover {
+    border-color: var(--accent); background: var(--accent-soft); transform: translateX(2px);
+}
+.activity-item-main { min-width: 0; flex: 1; }
+.activity-item-title {
+    display: block; font-size: var(--fs-sm); font-weight: var(--fw-med);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.activity-item-sub { display: block; font-size: .78rem; color: var(--text-faint); margin-top: 2px; }
+.activity-pct {
+    flex: none; font-size: .78rem; color: var(--accent); font-weight: var(--fw-semi);
+    background: var(--accent-soft); padding: 3px 8px; border-radius: var(--radius-full);
+}
+
+/* ── Modo TV inmersivo ── */
+body.tv-immersive .navbar {
+    opacity: 0; pointer-events: none; transform: translateY(-8px);
+    transition: opacity .3s ease, transform .3s ease;
+}
+/* [Ronda 6] Modo TV: ocultar tambien el chip de continuar y el indicador de
+   dispositivo (antes flotaban sobre la interfaz inmersiva). */
+body.tv-immersive .smart-continue-chip { display: none; }
+body.tv-immersive .device-indicator { opacity: 0; pointer-events: none; }
+/* Peek: mover el raton / tocar la pantalla revela temporalmente el navbar */
+body.tv-immersive.tv-navbar-peek .navbar {
+    opacity: 1; pointer-events: auto; transform: translateY(0);
+}
+
+/* ── Perfil de rendimiento: apagar decoración en dispositivos lentos ── */
+body.performance-mode .ctrl-btn,
+body.performance-mode .navbar-btn,
+body.performance-mode .bottom-sheet-item,
+body.performance-mode .activity-item,
+body.performance-mode .detail-sub,
+body.performance-mode .chip-btn { transition: none; box-shadow: none; }
+body.performance-mode * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+body.performance-mode .progress-fill { box-shadow: none; }
+body.performance-mode .smart-continue-chip { box-shadow: none; }
+
+
+/* ═══════════════════════════════════════════════════════════
+   CAPA HOVER UNIFICADA — re-hecho (de-saturada, sin glow)
+   smart.css se carga el último → estas reglas ganan en cascada.
+   Se desactiva en perf-mode y high-contrast (accesibilidad).
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Botones de icono: fondo suave, escala sutil, sin glow ── */
+body:not(.performance-mode):not(.high-contrast) .ctrl-btn:hover,
+body:not(.performance-mode):not(.high-contrast) .navbar-btn:hover,
+body:not(.performance-mode):not(.high-contrast) .mini-btn:hover,
+body:not(.performance-mode):not(.high-contrast) .diag-btn:hover,
+body:not(.performance-mode):not(.high-contrast) .back-btn:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+    transform: scale(1.06);
+    box-shadow: none;
+    transition: background-color .18s ease-out, color .18s ease-out, transform .18s ease-out;
+}
+body:not(.performance-mode):not(.high-contrast) .ctrl-btn:hover .material-icons-round,
+body:not(.performance-mode):not(.high-contrast) .navbar-btn:hover .material-icons-round {
+    transform: none;
+}
+body:not(.performance-mode):not(.high-contrast) .ctrl-btn:active,
+body:not(.performance-mode):not(.high-contrast) .navbar-btn:active,
+body:not(.performance-mode):not(.high-contrast) .mini-btn:active,
+body:not(.performance-mode):not(.high-contrast) .diag-btn:active {
+    transform: scale(.95);
+}
+
+/* ── Botones de texto/listas: fondo alt, borde acento sutil ── */
+body:not(.performance-mode):not(.high-contrast) .chip-btn:hover,
+body:not(.performance-mode):not(.high-contrast) .btn-refresh:hover,
+body:not(.performance-mode):not(.high-contrast) .bottom-sheet-item:hover,
+body:not(.performance-mode):not(.high-contrast) .ctrl-more-item:hover {
+    background: var(--surface-alt);
+    color: var(--text);
+    border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+    transform: none;
+    box-shadow: none;
+}
+body:not(.performance-mode):not(.high-contrast) .activity-item:hover,
+body:not(.performance-mode):not(.high-contrast) .detail-sub:hover,
+body:not(.performance-mode):not(.high-contrast) .ctrl-more-item:hover,
+body:not(.performance-mode):not(.high-contrast) .bottom-sheet-item:hover,
+body:not(.performance-mode):not(.high-contrast) .history-list .history-item:hover,
+body:not(.performance-mode):not(.high-contrast) .bk-list .bookmark-item:hover,
+body:not(.performance-mode):not(.high-contrast) .playlist-list .playlist-item:hover {
+    transform: translateX(2px);
+}
+
+/* ── Pestañas (settings / smart features) ── */
+body:not(.performance-mode):not(.high-contrast) .settings-tab:hover,
+body:not(.performance-mode):not(.high-contrast) .sf-tab:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+    transform: none;
+    opacity: 1;
+}
+
+/* ── Selects ── */
+body:not(.performance-mode):not(.high-contrast) .speed-select:hover,
+body:not(.performance-mode):not(.high-contrast) .setting-select:hover,
+body:not(.performance-mode):not(.high-contrast) .chip-select:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    box-shadow: none;
+}
+
+/* ── Cerrar modales: rojo + rotación, sin escala ni glow ── */
+body:not(.performance-mode):not(.high-contrast) .modal-close:hover {
+    background: var(--danger-soft);
+    color: var(--danger);
+    transform: rotate(90deg);
+    box-shadow: none;
+}
+
+/* ── Estado: favorito activo ── */
+#fav-btn.is-favorite,
+#fav-btn.is-favorite .material-icons-round {
+    color: var(--danger);
+}
+body:not(.high-contrast) #fav-btn.is-favorite:hover,
+body:not(.high-contrast) #fav-btn.is-favorite:hover .material-icons-round {
+    color: var(--danger);
+    background: var(--danger-soft);
+}
+
+/* ── Estado: control por voz activo (micrófono pulsante) ── */
+body:not(.performance-mode):not(.high-contrast) .voice-active,
+body:not(.performance-mode):not(.high-contrast) .voice-active:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+    animation: smartMicPulse 1.5s ease-in-out infinite;
+}
+@keyframes smartMicPulse {
+    0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); }
+    50%      { box-shadow: 0 0 0 6px transparent; }
+}
+/* ═══════════════════════════════════════════════════════════
+   ELEGANCE v2.1 — refinamientos modernos (capa final)
+   Respeta el hover de-saturado ya elegido (sin glow agresivo);
+   performance-mode y high-contrast quedan intactos.
+   ═══════════════════════════════════════════════════════════ */
+
+/* Movimiento — respeta la preferencia del sistema */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Foco visible elegante y consistente (todos los temas) */
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--r-sm);
+}
+body.high-contrast :focus-visible { outline-width: 3px; }
+
+/* Controles nativos con el acento del tema */
+input[type="range"], input[type="checkbox"], input[type="radio"] {
+    accent-color: var(--accent);
+}
+
+/* Vidrio más profundo en modales + línea de luz superior */
+.modal-panel.glass {
+    -webkit-backdrop-filter: blur(26px) saturate(1.25);
+    backdrop-filter: blur(26px) saturate(1.25);
+    box-shadow: var(--shadow-xl), inset 0 1px 0 rgba(255,255,255,.06);
+}
+body:not(.performance-mode):not(.high-contrast) .settings-modal .modal-panel::before,
+body:not(.performance-mode):not(.high-contrast) .smart-features-modal .modal-panel::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 6%; right: 6%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-glow), transparent);
+    pointer-events: none;
+}
+
+/* Bottom sheet — cristal y entrada con resorte */
+.bottom-sheet {
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    backdrop-filter: blur(20px) saturate(1.2);
+    background: color-mix(in srgb, var(--surface-solid) 88%, transparent);
+    transition: transform .42s var(--ease-spring);
+    border-top: 1px solid var(--surface-glass-border);
+}
+.bottom-sheet-handle {
+    background: color-mix(in srgb, var(--text-muted) 40%, transparent);
+    box-shadow: 0 1px 0 rgba(255,255,255,.04);
+}
+
+/* Tarjetas smart/actividad — borde de acento sutil al pasar */
+body:not(.performance-mode):not(.high-contrast) .sf-feature-card:hover,
+body:not(.performance-mode):not(.high-contrast) .activity-item:hover {
+    border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+    background: color-mix(in srgb, var(--accent-soft) 60%, var(--surface-alt));
+}
+
+/* Filas de ajustes — recorrido visual sutil */
+body:not(.performance-mode):not(.high-contrast) .setting-row:hover {
+    background: color-mix(in srgb, var(--accent-soft) 35%, transparent);
+    border-radius: var(--r-sm);
+}
+
+/* Listas — borde acento al pasar (sin glow) */
+body:not(.performance-mode):not(.high-contrast) .history-list .history-item,
+body:not(.performance-mode):not(.high-contrast) .bk-list .bookmark-item,
+body:not(.performance-mode):not(.high-contrast) .playlist-list .playlist-item,
+body:not(.performance-mode):not(.high-contrast) .comment-item {
+    border: 1px solid transparent;
+    transition: border-color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
+}
+body:not(.performance-mode):not(.high-contrast) .history-list .history-item:hover,
+body:not(.performance-mode):not(.high-contrast) .bk-list .bookmark-item:hover,
+body:not(.performance-mode):not(.high-contrast) .playlist-list .playlist-item:hover,
+body:not(.performance-mode):not(.high-contrast) .comment-item:hover {
+    border-color: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* Micro-transiciones con resorte en botones de control */
+body:not(.performance-mode):not(.high-contrast) .ctrl-btn,
+body:not(.performance-mode):not(.high-contrast) .navbar-btn {
+    transition: transform var(--t-fast) var(--ease-spring), color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
+}
+body:not(.performance-mode):not(.high-contrast) .ctrl-btn:hover,
+body:not(.performance-mode):not(.high-contrast) .navbar-btn:hover {
+    transform: translateY(-1px);
+}
+
+/* Elementos animados por transform — evitar repintados */
+.toast-msg, .smart-continue-chip, .faro-marker {
+    will-change: transform;
+}
+
+/* Scrollbar del modal de ajustes: más fino */
+.settings-modal .modal-panel::-webkit-scrollbar { width: 6px; }

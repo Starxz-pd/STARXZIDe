@@ -1,0 +1,324 @@
+/* ============================================================
+   SUBTITLES — Clean & Optimized Edition v9.5
+   · Centrado perfecto, sin doble borde
+   · Animaciones ultra ligeras (solo opacity + translate)
+   · Modo performance-mode para baja potencia
+   · Glassmorphism limpio sin efectos pesados
+   ============================================================ */
+
+/* ── Variables específicas de subtítulos ── */
+:root {
+    --sub-overlay-bg: var(--surface-dark);
+    --sub-overlay-border: 1px solid var(--border-dark);
+    --sub-text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    --sub-transition-duration: 0.15s;
+    --sub-font-weight: 500;
+    /* Posición más baja, cerca de la control bar */
+    --sub-offset: 6rem; /* Antes era 5rem, ahora 6rem para más espacio */
+}
+
+/* ── Contenedor principal: centrado horizontal, posición inferior ── */
+.subtitle-overlay {
+    position: absolute;
+    bottom: 7rem !important; /* FORZADO: Evita que JavaScript lo modifique */
+    left: 50%;
+    transform: translateX(-50%) !important; /* FORZADO: Centrado inicial */
+    max-width: 85%;
+    width: auto;
+    text-align: center;
+    z-index: 35;
+    pointer-events: none;
+    
+    background: var(--sub-overlay-bg);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: var(--sub-overlay-border);
+    border-radius: 6px;
+    padding: 0.65rem 1.3rem;
+    
+    color: #fff;
+    font-size: 1.3rem;
+    font-weight: var(--sub-font-weight);
+    text-shadow: var(--sub-text-shadow);
+    line-height: 1.6;
+    letter-spacing: 0.01em;
+    
+    opacity: 0;
+    transition: opacity var(--sub-transition-duration) ease-out, 
+                transform 0.3s ease;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    
+    /* Optimización de performance */
+    will-change: transform, opacity;
+    -webkit-font-smoothing: antialiased;
+}
+
+.subtitle-overlay.visible {
+    opacity: 1;
+}
+
+/* Elevación adicional cuando los controles están visibles */
+.controls-bar:not(.hidden-mode) ~ .subtitle-overlay {
+    bottom: 11rem; /* Sube más para no chocar con controles expandidos */
+}
+
+/* ── Cada cue: sin fondo ni borde propio ── */
+.subtitle-overlay .vtt-cue {
+    display: inline-block;
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: none !important;
+    box-shadow: none !important;
+    color: inherit;
+    text-shadow: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    text-align: inherit;
+    white-space: pre-wrap;
+    word-break: break-word;
+    
+    /* Animación ultra ligera */
+    animation: subtitleFadeIn 0.15s ease-out;
+}
+
+@keyframes subtitleFadeIn {
+    from { 
+        opacity: 0;
+        transform: translateY(4px) translateZ(0);
+    }
+    to { 
+        opacity: 1;
+        transform: translateY(0) translateZ(0);
+    }
+}
+
+/* ── Formatos inline (b, i, u, etc.) ── */
+.subtitle-overlay .vtt-cue b,
+.subtitle-overlay .vtt-cue strong { font-weight: 700; }
+
+.subtitle-overlay .vtt-cue i,
+.subtitle-overlay .vtt-cue em { font-style: italic; }
+
+.subtitle-overlay .vtt-cue u {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1.5px;
+}
+
+.subtitle-overlay .vtt-cue s,
+.subtitle-overlay .vtt-cue strike {
+    text-decoration: line-through;
+    opacity: 0.85;
+}
+
+/* ── Colores (sin filter, solo color + text-shadow ligero) ── */
+.subtitle-overlay .vtt-cue .white   { color: #ffffff; }
+.subtitle-overlay .vtt-cue .yellow  { color: #ffd93d; }
+.subtitle-overlay .vtt-cue .cyan    { color: #00e5ff; }
+.subtitle-overlay .vtt-cue .lime    { color: #d4ff00; }
+.subtitle-overlay .vtt-cue .magenta { color: #ff40ff; }
+.subtitle-overlay .vtt-cue .red     { color: #ff5252; }
+.subtitle-overlay .vtt-cue .blue    { color: #4dabff; }
+.subtitle-overlay .vtt-cue .green   { color: #69f0ae; }
+.subtitle-overlay .vtt-cue .orange  { color: #ffab40; }
+.subtitle-overlay .vtt-cue .purple  { color: #b388ff; }
+.subtitle-overlay .vtt-cue .pink    { color: #ff80ab; }
+.subtitle-overlay .vtt-cue .gold    { color: #ffd700; }
+.subtitle-overlay .vtt-cue .silver  { color: #dcdcdc; }
+
+/* ── Efectos ASS Ultra Ligeros (sin filter) ── */
+.subtitle-overlay .vtt-cue.karaoke {
+    background: rgba(255, 215, 0, 0.2);
+    border-color: rgba(255, 215, 0, 0.35);
+}
+
+.subtitle-overlay .vtt-cue.narration {
+    font-style: italic;
+    background: rgba(20, 40, 80, 0.75);
+    border-left: 3px solid rgba(100, 150, 255, 0.6);
+    padding-left: 1.1rem;
+}
+
+.subtitle-overlay .vtt-cue.glow {
+    color: #fff;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+}
+
+.subtitle-overlay .vtt-cue.outline-thick {
+    text-shadow: 
+        -1px -1px 0 #000, 1px -1px 0 #000,
+        -1px 1px 0 #000, 1px 1px 0 #000,
+        0 2px 4px rgba(0, 0, 0, 0.9);
+    font-weight: 600;
+}
+
+/* ── Múltiples líneas y separación ── */
+.subtitle-overlay .vtt-cue {
+    white-space: pre-wrap;
+}
+
+.subtitle-overlay .vtt-cue br {
+    display: block;
+    line-height: 0;
+    margin-top: 0.2em;
+}
+
+.subtitle-overlay .vtt-cue + .vtt-cue {
+    margin-top: 0.4rem;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+    .subtitle-overlay {
+        bottom: 6rem; /* Mantener posición baja en tablets */
+    }
+    
+    .subtitle-overlay .vtt-cue {
+        font-size: 1.25rem;
+    }
+    
+    .controls-bar:not(.hidden-mode) ~ .subtitle-overlay {
+        bottom: 10rem; /* Ajuste para tablets con controles visibles */
+    }
+}
+
+@media (max-width: 768px) {
+    .subtitle-overlay {
+        bottom: 5rem; /* Posición baja en móviles */
+        padding: 0 1.5rem;
+        max-width: 90%;
+    }
+    
+    .subtitle-overlay .vtt-cue {
+        font-size: 1.15rem;
+        padding: 0.6rem 1.2rem;
+        max-width: 92%;
+    }
+    
+    .controls-bar:not(.hidden-mode) ~ .subtitle-overlay {
+        bottom: 9rem; /* Elevación en móviles con controles */
+    }
+}
+
+@media (max-width: 480px) {
+    .subtitle-overlay {
+        bottom: 4.5rem; /* Posición baja en pantallas pequeñas */
+        padding: 0 1.25rem;
+        max-width: 92%;
+    }
+    
+    .subtitle-overlay .vtt-cue {
+        font-size: 1.05rem;
+        padding: 0.55rem 1.1rem;
+        max-width: 95%;
+    }
+    
+    .controls-bar:not(.hidden-mode) ~ .subtitle-overlay {
+        bottom: 8rem; /* Elevación en móviles pequeños con controles */
+    }
+}
+
+/* ── Accesibilidad ── */
+@media (prefers-contrast: high) {
+    .subtitle-overlay .vtt-cue {
+        background: rgba(0, 0, 0, 0.95);
+        border: 2px solid #ffffff;
+        backdrop-filter: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .subtitle-overlay .vtt-cue {
+        animation: none !important;
+        transition: opacity 0.1s ease !important;
+    }
+}
+
+/* ── Fullscreen ── */
+.player-container:fullscreen .subtitle-overlay,
+.player-container:-webkit-full-screen .subtitle-overlay {
+    bottom: 7rem; /* Posición baja también en fullscreen */
+    padding: 0 3rem;
+    max-width: 80%;
+}
+
+.player-container:fullscreen .subtitle-overlay .vtt-cue,
+.player-container:-webkit-full-screen .subtitle-overlay .vtt-cue {
+    font-size: 1.6rem;
+    padding: 0.8rem 1.6rem;
+    max-width: 85%;
+}
+
+/* Elevación en fullscreen cuando controles visibles */
+.player-container:fullscreen .controls-bar:not(.hidden-mode) ~ .subtitle-overlay,
+.player-container:-webkit-full-screen .controls-bar:not(.hidden-mode) ~ .subtitle-overlay {
+    bottom: 12rem; /* Mayor elevación en fullscreen con controles */
+}
+
+/* ── Modo performance (sin backdrop-filter, sin animaciones) ── */
+body.performance-mode .subtitle-overlay {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(0, 0, 0, 0.92) !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+body.performance-mode .subtitle-overlay .vtt-cue {
+    animation: none !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95) !important;
+}
+
+body.performance-mode .subtitle-overlay .vtt-cue.glow,
+body.performance-mode .subtitle-overlay .vtt-cue.karaoke,
+body.performance-mode .subtitle-overlay .vtt-cue.narration {
+    animation: none !important;
+    border-left-color: rgba(255, 255, 255, 0.3);
+    background: transparent;
+}
+
+body.performance-mode .subtitle-overlay .vtt-cue.outline-thick {
+    text-shadow: 
+        -1px -1px 0 #000, 1px -1px 0 #000, 
+        -1px 1px 0 #000, 1px 1px 0 #000, 
+        var(--sub-text-shadow);
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   POSICIONAMIENTO ASS/SSA - Soporte para data-position
+   ═══════════════════════════════════════════════════════════ */
+
+/* Cues con posición superior (diálogos secundarios, títulos) */
+.subtitle-overlay .vtt-cue[data-position="top"] {
+    position: absolute;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: auto;
+}
+
+/* Cues con posición inferior (default, diálogos principales) */
+.subtitle-overlay .vtt-cue[data-position="bottom"] {
+    position: relative;
+    /* Mantiene el flujo normal del contenedor */
+}
+
+/* Cues con posición media (overlays, karaoke) */
+.subtitle-overlay .vtt-cue[data-position="middle"] {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* Ajustes de color y estilo para cues posicionados */
+.subtitle-overlay .vtt-cue[data-position="top"],
+.subtitle-overlay .vtt-cue[data-position="middle"] {
+    background: var(--sub-overlay-bg);
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+}

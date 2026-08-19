@@ -1,0 +1,217 @@
+/* ============================================================
+   TRVZST PLAYER — PERF & POLISH v8.2
+   · Anti-lag: recorta los efectos GPU más caros sin perder diseño
+   · Hovers consistentes para TODOS los elementos interactivos
+   · Accesibilidad: respeta prefers-reduced-motion
+   Este archivo se carga AL FINAL de index.html → gana la cascada.
+   ============================================================ */
+
+/* ═══════════════ 1. MOVIMIENTO REDUCIDO ═══════════════
+   Accesibilidad + ahorro brutal de GPU para quienes lo prefieran.
+   No rompe nada: anula duración de animaciones/transiciones. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ═══════════════ 2. ANTI-LAG: SIN BLUR EN ELEMENTOS PEQUEÑOS ═══════════════
+   Cada backdrop-filter crea una capa GPU propia. En botones, chips, filas y
+   tarjetas no aporta nada visual y sí cuesta fps (sobre todo en GPUs débiles).
+   Se conserva el blur en paneles grandes (modales, sheets, navbar). */
+.chip-btn,
+.chip-btn-sm,
+.ctrl-btn,
+.navbar-btn,
+.navbar-hamburger,
+.navbar-user,
+.comment-trigger-badge,
+.mini-btn,
+.modal-close,
+.btn-refresh,
+.speed-chip,
+.mood-btn,
+.back-btn,
+.snapshot-resume-btn,
+.resume-btn,
+.autoplay-btn-now,
+.autoplay-btn-cancel,
+.error-btn,
+.tutorial-close-btn,
+.share-timestamp-btn,
+.comment-action-btn,
+.ab-loop-btn,
+.frame-hunter-btn,
+.buffer-cancel-btn,
+.bottom-sheet-item,
+.ctrl-more-item,
+.setting-row,
+.setting-select,
+.setting-input,
+.kb-input,
+.testing-input,
+.keybind-row,
+.shortcut-item,
+.tutorial-item,
+.testing-row,
+.stats-card,
+.sf-feature-card,
+.info-tag,
+.bookmark-item,
+.kbd-modal,
+.skip-toast {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* ═══════════════ 3. BLUR MÁS LIGERO EN PANELES GRANDES ═══════════════
+   Mismo look, radio menor = decodificación más barata por frame. */
+.modal:not([hidden]) .modal-panel {
+    backdrop-filter: blur(22px) saturate(1.25) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(1.25) !important;
+}
+
+.bottom-sheet.open {
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+}
+
+.navbar {
+    backdrop-filter: blur(18px) saturate(1.3) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.3) !important;
+}
+
+/* ═══════════════ 4. TRANSICIONES PRECISAS (NO `all`) ═══════════════
+   `transition: all` repinta propiedades que no cambian. Las transiciones
+   conmutadas solo sobre propiedades visuales son notablemente más baratas. */
+:root {
+    --btn-transition: background-color var(--t-fast) ease, color var(--t-fast) ease,
+        border-color var(--t-fast) ease, transform var(--t-fast) ease,
+        box-shadow var(--t-fast) ease;
+    --btn-shadow-hover: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+
+/* ═══════════════ 5. HOVERS CONSISTENTES ═══════════════
+   Lenguaje uniforme: tint de acento + borde sutil + micro-elevación.
+   Complementa los hovers existentes; no reemplaza los que ya había. */
+
+/* Filas de ajustes — destacan suavemente (había 43 sin hover) */
+.setting-row {
+    border-radius: var(--radius-sm);
+    transition: background-color var(--t-fast) ease, box-shadow var(--t-fast) ease,
+        transform var(--t-fast) ease;
+}
+.setting-row:hover {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* Editor de atajos de teclado */
+.keybind-row,
+.shortcut-item {
+    border-radius: var(--radius-sm);
+    transition: background-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+.keybind-row:hover,
+.shortcut-item:hover {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* Tutorial */
+.tutorial-item {
+    border-radius: var(--radius-md);
+    transition: background-color var(--t-fast) ease, transform var(--t-fast) ease,
+        box-shadow var(--t-fast) ease;
+}
+.tutorial-item:hover {
+    background: var(--accent-soft);
+    transform: translateX(2px);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* Testing playground */
+.testing-row {
+    border-radius: var(--radius-sm);
+    transition: background-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+.testing-row:hover {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* Barra de usuario del navbar */
+.navbar-user {
+    border-radius: var(--radius-full);
+    transition: background-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+.navbar-user:hover {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* Badge de comentarios con animación de pulso — hover más claro */
+.comment-trigger-badge {
+    transition: background-color var(--t-fast) ease, transform var(--t-fast) ease;
+}
+.comment-trigger-badge:hover {
+    background: var(--accent-soft);
+    transform: scale(1.05);
+}
+
+/* Controles de formulario (selects, inputs, kb-inputs) — borde al hover */
+.setting-select:hover,
+.setting-input:hover,
+.kb-input:hover,
+.testing-input:hover,
+.setting-row select:hover,
+.setting-row input[type="text"]:hover {
+    border-color: var(--accent);
+}
+
+/* Tarjetas de estadísticas y features: elevación contenida */
+.stats-card:hover,
+.sf-feature-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+/* Chips de velocidad y píldoras — hover ya existente, se refina el focus */
+.speed-chip:focus-visible,
+.chip-btn:focus-visible,
+.ctrl-btn:focus-visible,
+.navbar-btn:focus-visible,
+.setting-row:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ═══════════════ 6. FINO FINAL ═══════════════
+   Pequeños retoques para que todo respire un poco más y se vea menos
+   "saturado": menos resplandor decorativo de fondo, sin cambiar la marca. */
+
+/* El halo de acento que usan muchos fondos se suaviza un punto */
+:root {
+    --accent-glow: rgba(215, 167, 90, 0.32);
+}
+
+body.light-theme {
+    --accent-glow: rgba(165, 41, 58, 0.18);
+}
+
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme]) {
+        --accent-glow: rgba(165, 41, 58, 0.18);
+    }
+}
+
+/* Las sombras se mantienen pero un pelo más ligeras para no apilar capas */
+:root {
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.34);
+    --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.38);
+}

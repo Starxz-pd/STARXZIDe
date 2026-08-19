@@ -1,0 +1,308 @@
+/* ═══════════════════════════════════════════════════════════
+   TOKENS — variables de diseño y temas (Cine Nocturno).
+   Extraídos de trvzst-style.css (secciones 1-2). Este archivo
+   se importa vía @import en trvzst-style.css: añadir tokens aquí,
+   nunca editar valores en línea dentro de los componentes.
+   Categorías: colores, superficies, sombras, radios, tipografía,
+   movimiento, z-index, tamaños fluidos, botones y espaciado.
+   ═══════════════════════════════════════════════════════════ */
+/* ═══════════════ 1. VARIABLES — tema "dark" (identidad por defecto) ═══════════════ */
+:root {
+    color-scheme: dark;
+
+    /* Marca — latón cálido sobre negro-tinta (firma de Cine Nocturno) */
+    --accent:        #d7a75a;
+    --accent-h:      #d7a75a;
+    --accent-hover:  #ecc07c;
+    --accent-soft:   rgba(215,167,90,.14);
+    --accent-glow:   rgba(215,167,90,.42);
+    --accent-grad:   linear-gradient(135deg, #f2c983 0%, #d7a75a 55%, #a87a30 100%);
+    --accent-light:  rgba(215,167,90,.16);
+    --on-accent:     #1a1206;
+
+    /* Superficies — negro-tinta con un ápice azulado, nunca plano */
+    --bg:            #0a0c11;
+    --bg-grad-a:     #12151d;
+    --bg-grad-b:     #060709;
+    --surface:       rgba(21,24,32,.72);
+    --surface-solid: #171a22;
+    --surface-alt:   #1e2129;
+    --surface-glass-border: rgba(255,255,255,.08);
+    --text:          #edf0f6;
+    --text-dim:      #99a0b2;
+    --text-muted:    #99a0b2;
+    --text-faint:    #626a7c;
+    --border:        rgba(255,255,255,.08);
+    --border-strong: rgba(255,255,255,.18);
+
+    /* Estados */
+    --danger:       #e15c53;
+    --danger-soft:  rgba(225,92,83,.12);
+    --success:      #3fb37f;
+    --success-soft: rgba(63,179,127,.12);
+    --warning:      #e0a638;
+    --info:         #5b9bd8;
+
+    /* Sombras — más profundas y suaves, look de sala oscura */
+    --shadow:    0 10px 40px rgba(0,0,0,.5);
+    --shadow-xs: 0 1px 2px  rgba(0,0,0,.4);
+    --shadow-sm: 0 3px 12px rgba(0,0,0,.4);
+    --shadow-md: 0 10px 28px rgba(0,0,0,.45);
+    --shadow-lg: 0 22px 56px rgba(0,0,0,.55);
+    --shadow-xl: 0 34px 84px rgba(0,0,0,.65);
+
+    /* Radios — algo más redondeados, cartas más elegantes */
+    --radius:      20px;
+    --radius-md:   14px;
+    --radius-sm:   10px;
+    --radius-full: 9999px;
+    --r-xs:   10px;
+    --r-sm:   14px;
+    --r-md:   20px;
+    --r-lg:   26px;
+    --r-xl:   32px;
+    --r-full: 9999px;
+
+    /* Tipografía */
+    --font:         'Inter', system-ui, -apple-system, sans-serif;
+    --font-body:    'Inter', system-ui, -apple-system, sans-serif;
+    --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    --font-base: 1;
+    --fs-xs:  calc(.72rem  * var(--font-base));
+    --fs-sm:  calc(.82rem  * var(--font-base));
+    --fs-md:  calc(.95rem  * var(--font-base));
+    --fs-lg:  calc(1.1rem  * var(--font-base));
+    --fs-xl:  calc(1.35rem * var(--font-base));
+    --fs-2xl: calc(1.8rem  * var(--font-base));
+    --fw-normal: 400; --fw-med: 500; --fw-semi: 600; --fw-bold: 700; --fw-black: 800;
+
+    /* Movimiento físico */
+    --transition:   .2s cubic-bezier(.4,0,.2,1);
+    --ease-out:     cubic-bezier(.22,1,.36,1);
+    --ease-spring:  cubic-bezier(.34,1.56,.64,1);
+    --t-fast: .16s;
+    --t-med:  .28s;
+    --t-slow: .45s;
+
+    /* Z-index centralizado (valores semánticos y organizados) */
+    --z-controls: 10;
+    --z-stats: 13;
+    --z-cast: 18;
+    --z-toast: 20;
+    --z-snapshot: 20;
+    --z-thumb: 25;
+    --z-transcript: 25;
+    --z-modal: 5000;
+    --z-mini-player: 9999;
+    --z-theater-intro: 10000;
+    
+    /* Mood lighting — valores por defecto para evitar "transparent" inicial */
+    --mood-color: rgba(215, 167, 90, 0.3);
+    --mood-opacity: 0;
+
+    /* Tamaños fluidos — escalan con el viewport */
+    --ctrl-size: clamp(34px, 5vw, 42px);
+    --ctrl-icon: clamp(1.1rem, 2vw, 1.4rem);
+    --navbar-h: clamp(48px, 7vh, 60px);
+    --modal-max-w: min(460px, 92vw);
+    --progress-h: clamp(3px, 0.5vh, 5px);
+
+    /* Botones personalizables desde JS (con fallback explícito) */
+    --custom-btn-bg: var(--accent);
+    --custom-btn-hover: var(--accent-hover);
+    --custom-text-color: var(--text);
+    --custom-progress-color: var(--accent);
+    
+    /* Botones — Variables unificadas para consistencia */
+    --btn-scale-hover: 1.08;
+    --btn-scale-active: 0.95;
+    --btn-transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    --btn-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.25);
+    --btn-radius: var(--r-sm);
+
+    /* Espaciado — escala de 4px (Fase 4: tokens de layout) */
+    --space-1:  4px;
+    --space-2:  8px;
+    --space-3:  12px;
+    --space-4:  16px;
+    --space-5:  20px;
+    --space-6:  24px;
+    --space-8:  32px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --space-16: 64px;
+
+    /* Alias heredados — usados por componentes pero nunca definidos (bug latente corregido) */
+    --hover:          var(--accent-light);
+    --bg-secondary:   var(--surface-alt);
+    --text-secondary: var(--text-dim);
+    --accent-rgb:     215, 167, 90;
+}
+
+/* ═══════════════ 2. TEMAS — cada uno con su propio carácter ═══════════════ */
+body.light-theme {
+    color-scheme: light;
+    --accent-rgb: 165, 41, 58;
+    /* Sala de proyección diurna — carmesí profundo sobre marfil */
+    --accent: #a5293a; --accent-h: #a5293a; --accent-hover: #841f2e;
+    --accent-soft: rgba(165,41,58,.1); --accent-light: rgba(165,41,58,.1);
+    --accent-glow: rgba(165,41,58,.28);
+    --accent-grad: linear-gradient(135deg,#cf5164 0%,#a5293a 60%,#701a26 100%);
+    --on-accent: #fff;
+    --bg: #f6f4f0; --bg-grad-a: #fbfaf7; --bg-grad-b: #eeebe3;
+    --surface: rgba(255,255,255,.86); --surface-solid: #fff; --surface-alt: #efece5;
+    --surface-glass-border: rgba(255,255,255,.7);
+    --text: #1c1a17; --text-dim: #5c584e; --text-muted: #5c584e; --text-faint: #8b8577;
+    --border: rgba(25,20,12,.1); --border-strong: rgba(25,20,12,.22);
+    --shadow: 0 8px 32px rgba(30,24,14,.1);
+    --shadow-xs: 0 1px 2px rgba(30,24,14,.06); --shadow-sm: 0 2px 8px rgba(30,24,14,.07);
+    --shadow-md: 0 8px 24px rgba(30,24,14,.1); --shadow-lg: 0 18px 48px rgba(30,24,14,.13);
+    --shadow-xl: 0 28px 72px rgba(30,24,14,.18);
+    --danger: #841f2e; --danger-soft: rgba(132,31,46,.1);
+}
+
+/* Detección automática del tema del sistema (solo si no hay preferencia guardada) */
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme]) {
+        color-scheme: light;
+    --accent-rgb: 165, 41, 58;
+        --accent: #a5293a; --accent-h: #a5293a; --accent-hover: #841f2e;
+        --accent-soft: rgba(165,41,58,.1); --accent-light: rgba(165,41,58,.1);
+        --accent-glow: rgba(165,41,58,.28);
+        --accent-grad: linear-gradient(135deg,#cf5164 0%,#a5293a 60%,#701a26 100%);
+        --on-accent: #fff;
+        --bg: #f6f4f0; --bg-grad-a: #fbfaf7; --bg-grad-b: #eeebe3;
+        --surface: rgba(255,255,255,.86); --surface-solid: #fff; --surface-alt: #efece5;
+        --surface-glass-border: rgba(255,255,255,.7);
+        --text: #1c1a17; --text-dim: #5c584e; --text-muted: #5c584e; --text-faint: #8b8577;
+        --border: rgba(25,20,12,.1); --border-strong: rgba(25,20,12,.22);
+        --shadow: 0 8px 32px rgba(30,24,14,.1);
+        --shadow-xs: 0 1px 2px rgba(30,24,14,.06); --shadow-sm: 0 2px 8px rgba(30,24,14,.07);
+        --shadow-md: 0 8px 24px rgba(30,24,14,.1); --shadow-lg: 0 18px 48px rgba(30,24,14,.13);
+        --shadow-xl: 0 28px 72px rgba(30,24,14,.18);
+        --danger: #841f2e; --danger-soft: rgba(132,31,46,.1);
+    }
+}
+
+body.dark-theme {
+    color-scheme: dark;
+    --accent-rgb: 215, 167, 90;
+    /* Alias heredado — misma identidad que el tema por defecto */
+    --accent: #d7a75a; --accent-h: #d7a75a; --accent-hover: #ecc07c;
+    --accent-soft: rgba(215,167,90,.14); --accent-light: rgba(215,167,90,.16);
+    --accent-glow: rgba(215,167,90,.42);
+    --accent-grad: linear-gradient(135deg,#f2c983 0%,#d7a75a 55%,#a87a30 100%);
+    --on-accent: #1a1206;
+    --bg: #0a0c11; --bg-grad-a: #12151d; --bg-grad-b: #060709;
+    --surface: rgba(21,24,32,.72); --surface-solid: #171a22; --surface-alt: #1e2129;
+    --surface-glass-border: rgba(255,255,255,.08);
+    --text: #edf0f6; --text-dim: #99a0b2; --text-muted: #99a0b2; --text-faint: #626a7c;
+    --border: rgba(255,255,255,.08); --border-strong: rgba(255,255,255,.18);
+    --shadow: 0 10px 40px rgba(0,0,0,.5);
+    --shadow-xs: 0 1px 2px rgba(0,0,0,.4); --shadow-sm: 0 3px 12px rgba(0,0,0,.4);
+    --shadow-md: 0 10px 28px rgba(0,0,0,.45); --shadow-lg: 0 22px 56px rgba(0,0,0,.55);
+    --shadow-xl: 0 34px 84px rgba(0,0,0,.65);
+    --danger: #e15c53; --danger-soft: rgba(225,92,83,.15);
+}
+
+body.sepia-theme {
+    color-scheme: light;
+    --accent-rgb: 168, 112, 58;
+    /* Cine de archivo — celuloide envejecido, marrón cálido */
+    --accent: #a8703a; --accent-h: #a8703a; --accent-hover: #8a5a2c;
+    --accent-soft: rgba(168,112,58,.12); --accent-light: rgba(168,112,58,.14);
+    --accent-glow: rgba(168,112,58,.3);
+    --accent-grad: linear-gradient(135deg,#c69255 0%,#a8703a 55%,#7c5124 100%);
+    --on-accent: #fff8ee;
+    --bg: #efe2cf; --bg-grad-a: #f5ead9; --bg-grad-b: #e6d4b8;
+    --surface: rgba(250,241,227,.92); --surface-solid: #f8ecd9; --surface-alt: #e9dabf;
+    --surface-glass-border: rgba(255,255,255,.55);
+    --text: #33270f; --text-dim: #6d5a3e; --text-muted: #6d5a3e; --text-faint: #96826a;
+    --border: rgba(150,115,70,.35); --border-strong: rgba(150,115,70,.55);
+    --shadow: 0 8px 32px rgba(70,44,14,.18);
+    --shadow-xs: 0 1px 2px rgba(60,40,14,.07); --shadow-sm: 0 2px 8px rgba(60,40,14,.08);
+    --shadow-md: 0 8px 24px rgba(60,40,14,.12); --shadow-lg: 0 18px 48px rgba(60,40,14,.16);
+    --shadow-xl: 0 28px 72px rgba(60,40,14,.22);
+    --danger: #93372b; --danger-soft: rgba(147,55,43,.1);
+}
+
+body.amoled-theme {
+    color-scheme: dark;
+    --accent-rgb: 255, 122, 69;
+    /* Negro absoluto — ascua viva para máximo contraste OLED */
+    --accent: #ff7a45; --accent-h: #ff7a45; --accent-hover: #ff9466;
+    --accent-soft: rgba(255,122,69,.16); --accent-light: rgba(255,122,69,.14);
+    --accent-glow: rgba(255,122,69,.42);
+    --accent-grad: linear-gradient(135deg,#ffa06a 0%,#ff7a45 55%,#d9531f 100%);
+    --on-accent: #1c0800;
+    --bg: #000; --bg-grad-a: #000; --bg-grad-b: #000;
+    --surface: rgba(8,8,11,.98); --surface-solid: #08080b; --surface-alt: #101014;
+    --surface-glass-border: rgba(255,255,255,.07);
+    --text: #f1f3f8; --text-dim: #9aa2b0; --text-muted: #9aa2b0; --text-faint: #656e80;
+    --border: rgba(255,255,255,.06); --border-strong: rgba(255,255,255,.15);
+    --shadow: 0 8px 32px rgba(0,0,0,.9);
+    --shadow-xs: 0 1px 2px rgba(0,0,0,.8); --shadow-sm: 0 2px 8px rgba(0,0,0,.85);
+    --shadow-md: 0 8px 24px rgba(0,0,0,.9); --shadow-lg: 0 18px 48px rgba(0,0,0,.95);
+    --shadow-xl: 0 28px 72px rgba(0,0,0,.98);
+    --danger: #ff6b5e; --danger-soft: rgba(255,107,94,.15);
+}
+
+body.high-contrast {
+    color-scheme: dark;
+    --accent-rgb: 255, 221, 0;
+    --accent: #ffdd00; --accent-h: #ffdd00; --accent-hover: #ffe94d;
+    --accent-soft: rgba(255,221,0,.18); --accent-light: rgba(255,221,0,.2);
+    --accent-glow: rgba(255,221,0,.5);
+    --accent-grad: linear-gradient(135deg,#ffe94d,#ffdd00);
+    --on-accent: #000;
+    --bg: #000; --bg-grad-a: #000; --bg-grad-b: #000;
+    --surface: #000; --surface-solid: #000; --surface-alt: #141414;
+    --surface-glass-border: #fff;
+    --text: #fff; --text-dim: #e8e8e8; --text-muted: #e8e8e8; --text-faint: #cfcfcf;
+    --border: #fff; --border-strong: #fff;
+    --shadow: none; --shadow-xs: none; --shadow-sm: none;
+    --shadow-md: 0 0 0 2px #fff; --shadow-lg: 0 0 0 2px #fff; --shadow-xl: 0 0 0 3px #fff;
+    --danger: #ff4444; --danger-soft: rgba(255,68,68,.2);
+}
+
+/* ── Correcciones específicas del reproductor por tema ── */
+body.sepia-theme .controls-bar {
+    background: linear-gradient(to top, rgba(60,38,14,.85) 0%, transparent 100%);
+}
+body.sepia-theme .modal-panel {
+    background: rgba(250,241,227,.97);
+    border: 1px solid rgba(150,115,70,.4);
+}
+body.sepia-theme .chip-btn { border-color: rgba(168,112,58,.5); color: #33270f; }
+body.sepia-theme .progress-track { background: rgba(90,60,24,.2); }
+body.sepia-theme .subtitle-overlay { color: #291b09; text-shadow: 0 1px 3px rgba(250,241,227,.9); }
+
+body.amoled-theme .controls-bar {
+    background: linear-gradient(to top, rgba(0,0,0,.97) 0%, transparent 100%);
+}
+body.amoled-theme .modal-panel { background: rgba(6,6,9,.99); border: 1px solid rgba(255,255,255,.07); }
+body.amoled-theme .modal-backdrop { background: rgba(0,0,0,.88); }
+body.amoled-theme .navbar { background: #000; border-bottom: 1px solid rgba(255,255,255,.06); }
+body.amoled-theme .progress-fill { box-shadow: 0 0 8px var(--accent); }
+body.amoled-theme .chip-btn { background: transparent; border-color: rgba(255,255,255,.1); }
+body.amoled-theme #visualizerCanvas { opacity: .6; }
+
+body.high-contrast .ctrl-btn:focus-visible,
+body.high-contrast .navbar-btn:focus-visible {
+    outline: 3px solid #ffdd00; outline-offset: 2px; box-shadow: none;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ADDITIONAL VARIABLES FOR PLAYER CONTROLS
+   ═══════════════════════════════════════════════════════════ */
+:root {
+    --control-bar-height: 56px;
+    --progress-height: 4px;
+    --control-icon-size: 1.4rem;
+    --volume-slider-width: 80px;
+    --more-menu-bg: var(--surface-solid);
+    --track-bg: rgba(255,255,255,0.12);
+    --buffer-color: rgba(255,255,255,0.2);
+    --marker-color: var(--accent);
+}
+

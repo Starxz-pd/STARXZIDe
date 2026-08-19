@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trvzst — Verificación de despliegue</title>
+    <style>
+        body { background: #0a0a0f; color: #edf0f6; font-family: system-ui, sans-serif; max-width: 860px; margin: 0 auto; padding: 24px; }
+        h1 { color: #d7a75a; font-size: 1.3rem; }
+        p.sub { color: #99a0b2; font-size: .85rem; }
+        #checks { list-style: none; padding: 0; }
+        #checks li { padding: 10px 14px; border-radius: 10px; margin: 6px 0; background: #12151d; border: 1px solid rgba(255,255,255,.08); }
+        #checks li.ok { border-left: 4px solid #3fb37f; }
+        #checks li.fail { border-left: 4px solid #e15c53; }
+        #checks li.warn { border-left: 4px solid #e0a638; }
+        #checks .name { font-weight: 600; }
+        #checks .detail { color: #99a0b2; font-size: .8rem; margin-top: 4px; white-space: pre-wrap; }
+        #summary { margin-top: 16px; padding: 14px; border-radius: 10px; font-weight: 700; }
+        #summary.pass { background: rgba(63,179,127,.15); color: #3fb37f; }
+        #summary.fail { background: rgba(225,92,83,.15); color: #e15c53; }
+    </style>
+</head>
+<body>
+    <h1>Trvzst — Verificación de despliegue</h1>
+    <p class="sub">Ejecuta este autochequeo ANTES de publicar. Debe quedar todo en ✅.
+    Si ves ✗, corrige el problema o no publiques.</p>
+    <ul id="checks"></ul>
+    <div id="summary">Comprobando…</div>
+    <script>
+    const out = document.getElementById('checks');
+    const results = [];
+    function check(name, ok, detail, level) {
+        const li = document.createElement('li');
+        li.className = ok ? 'ok' : (level === 'warn' ? 'warn' : 'fail');
+        li.innerHTML = `<div class="name">${ok ? '✅' : (level === 'warn' ? '⚠️' : '❌')} ${name}</div>` + (detail ? `<div class="detail">${detail}</div>` : '');
+        out.appendChild(li);
+        results.push({ name, ok, level });
+    }
+
+    async function readBytes(url) {
+        const r = await fetch(url);
+        if (!r.ok) throw new Error('HTTP ' + r.status + ' → ' + url);
+        return new Uint8Array(await r.arrayBuffer());
+    }
+    async function readText(url) {
+        const b = await readBytes(url);
+        try { return new TextDecoder('utf-8', { fatal: true }).decode(b); }
+        catch (e) { throw new Error('No es UTF-8 válido → ' + url); }
+    }
+    function pngSize(b) {
+        if (b[0] !== 0x89 || b[1] !== 0x50) return null;
+        return ((b[16] << 24) + (b[17] << 16) + (b[18] << 8) + b[19]) + 'x' + ((b[20] << 24) + (b[21] << 16) + (b[22] << 8) + b[23]);
+    }
+    const MOJI = /[ÃÂ]{1,2}[a-zÀ-ÿ]/i;
+
+    (async () => {
+        try {
+            // ── 1. offline.html ──
+            try {
+                const b = await readBytes('offline.html');
+                const noBOM = !(b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF);
+                let utf8 = false, txt = '';
+                try { txt = new TextDecoder('utf-8', { fatal: true }).decode(b); utf8 = true; } catch (e) {}
+                check('offline.html es UTF-8 sin BOM', utf8 && noBOM,
+                    utf8 ? `UTF-8 válido (${b.length} bytes)` : '⚠️ Codificación NO es UTF-8');
+            } catch (e) { check('offline.html existe', false, e.message); }
+
+            // ── 2. manifest.json ──
+            try {
+                const txt = await readText('manifest.json');
+                const j = JSON.parse(txt);
+                const moji = txt.match(MOJI) ? txt.match(MOJI)[0] : null;
+                const hasId = !!j.id;
+                const hasCat = Array.isArray(j.categories) && j.categories.length > 0;
+                const hasShortcuts = Array.isArray(j.shortcuts) && j.shortcuts.length > 0;
+                const icons = Array.isArray(j.icons) ? j.icons : [];
+                const shots = Array.isArray(j.screenshots) ? j.screenshots : [];
+                check('manifest.json válido (JSON + id + categorías + atajos)',
+                    !moji && hasId && hasCat && hasShortcuts,
+                    (moji ? 'Mojibake: "' + moji + '" | ' : '') + (hasId ? 'id ✓' : 'falta id') + ' | ' + (hasCat ? 'categories ✓' : 'falta categories') + ' | ' + (hasShortcuts ? 'shortcuts ✓' : 'falta shortcuts'));
+                check('manifest.json sin mojibake', !moji, moji ? 'Contiene secuencia rota: ' + moji : 'Sin caracteres rotos');
+
+                // iconos: existencia + tamaño real
+                const iconIssues = [];
+                for (const ic of icons) {
+                    if (ic.src && ic.src.startsWith('data:')) continue;
+                    try {
+                        const b = await readBytes(ic.src.replace(/^\//, ''));
+                        const real = pngSize(b);
+                        const declared = ic.sizes;
+                        if (real && declared && declared !== 'any' && !declared.includes(real)) {
+                            iconIssues.push(`${ic.src} declara ${declared} pero es ${real}`);
+                        }
+                    } catch (e) { iconIssues.push('No existe: ' + ic.src); }
+                }
+                check('Iconos existen y tamaños reales', iconIssues.length === 0, iconIssues.length ? iconIssues.join('\n') : `${icons.length} iconos OK`);
+
+                const shotIssues = [];
+                for (const s of shots) {
+                    if (!s.src || s.src.startsWith('data:')) continue;
+                    try { await readBytes(s.src.replace(/^\//, '')); } catch (e) { shotIssues.push('Falta screenshot: ' + s.src); }
+                }
+                check('Screenshots existen', shotIssues.length === 0, shotIssues.length ? shotIssues.join('\n') : `${shots.length} screenshots OK`);
+            } catch (e) { check('manifest.json válido', false, e.message); }
+
+            // ── 3. Service Worker ──
+            try {
+                const txt = await readText('sw.js');
+                const m = txt.match(/CACHE_NAME\s*=\s*'([^']+)'/);
+                const name = m ? m[1] : null;
+                const isDate = /^trvzst-v\d{4}\.\d{2}\.\d{2}$/.test(name || '');
+                check('SW versionado (trvzst-vAAAA.MM.DD)', isDate,
+                    name ? 'CACHE_NAME = ' + name + (isDate ? ' ✓' : ' — usa el formato trvzst-vAAAA.MM.DD') : 'No se encontró CACHE_NAME');
+                const assets = [...txt.matchAll(/'(\/(?:js|css|images|Locales)\/[^']+)'/g)].map(x => x[1]);
+                const missing = [];
+                for (const a of assets) {
+                    try { await readBytes(a.replace(/^\//, '')); } catch (e) { missing.push(a); }
+                }
+                check('Precache del SW: todos los archivos existen', missing.length === 0, missing.length ? missing.join('\n') : `${assets.length} recursos precacheados OK`);
+            } catch (e) { check('sw.js válido', false, e.message); }
+
+            // ── 4. index.html: scripts y css existen ──
+            try {
+                const txt = await readText('index.html');
+                const refs = [...txt.matchAll(/(?:src|href)="((?:js|css|Locales)\/[^"]+)"/g)].map(x => x[1]);
+                const missing = [];
+                for (const r of refs) {
+                    try { await readBytes(r); } catch (e) { missing.push(r); }
+                }
+                check('index.html: todos los scripts/CSS existen', missing.length === 0, missing.length ? missing.join('\n') : `${refs.length} recursos OK`);
+                const v = txt.match(/supabase-js@([\d.]+)/);
+                check('Supabase pinneado (sin @2 suelto)', !!v && v[1] !== '2', v ? 'Versión pinneada: ' + v[1] : 'No se encontró la versión de supabase-js');
+                check('SEO: robots + canonical + twitter:card', txt.includes('name="robots"') && txt.includes('rel="canonical"') && txt.includes('name="twitter:card"'),
+                    (txt.includes('name="robots"') ? 'robots ✓' : 'falta robots') + ' | ' + (txt.includes('rel="canonical"') ? 'canonical ✓' : 'falta canonical') + ' | ' + (txt.includes('name="twitter:card"') ? 'twitter:card ✓' : 'falta twitter:card'));
+                check('Viewport sin user-scalable=no', !txt.includes('user-scalable=no'), 'viewport accesible');
+                const mojiIdx = txt.match(MOJI) || txt.match(/subtótulos|estadósticas|Cargandoó|Aóadir|menó |mónimo|estó |quó |dinómicamente|Mós /);
+                check('index.html sin mojibake', !mojiIdx, mojiIdx ? 'Secuencia rota: ' + mojiIdx[0] : 'Sin caracteres rotos');
+            } catch (e) { check('index.html', false, e.message); }
+
+            // ── 5. Locales en paridad ──
+            try {
+                const es = JSON.parse(await readText('Locales/es.json'));
+                const en = JSON.parse(await readText('Locales/en.json'));
+                const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => typeof v === 'object' ? flat(v, p + k + '.') : [p + k]);
+                const esK = flat(es), enK = flat(en);
+                const esSet = new Set(esK), enSet = new Set(enK);
+                const diff = esK.filter(k => !enSet.has(k)).concat(enK.filter(k => !esSet.has(k)));
+                check('Locales es/en en paridad', diff.length === 0, `${esK.length} claves; diferencias: ${diff.length ? diff.join(', ') : 'ninguna'}`);
+            } catch (e) { check('Locales', false, e.message); }
+
+            // ── 6. Huérfanos detectables ──
+            try {
+                const [idx, sw, man] = await Promise.all(['index.html', 'sw.js', 'manifest.json'].map(readText));
+                const all = idx + sw + man;
+                const wanted = ['images/icon-192.png', 'images/icon-512.png', 'images/icon-maskable-512.png', 'images/iconowebxd.ico', 'images/screenshot-player.png', 'images/screenshot-cinema.png'];
+                const notRef = wanted.filter(w => !all.includes(w));
+                check('Imágenes clave referenciadas', notRef.length === 0, notRef.length ? 'Sin referencia: ' + notRef.join(', ') : 'Iconos y screenshots referenciados ✓');
+            } catch (e) { check('Huérfanos', false, e.message); }
+
+        } catch (e) {
+            check('Ejecución del autochequeo', false, e.message);
+        }
+
+        const fails = results.filter(r => !r.ok && r.level !== 'warn').length;
+        const warns = results.filter(r => !r.ok && r.level === 'warn').length;
+        const s = document.getElementById('summary');
+        s.className = fails ? 'fail' : 'pass';
+        s.textContent = fails
+            ? `✗ ${fails} comprobaciones fallidas${warns ? ' (+' + warns + ' avisos)' : ''} — corregir antes de publicar`
+            : (warns ? `⚠️ Todo correcto con ${warns} aviso(s)` : '✅ Todo correcto — listo para publicar');
+    })();
+    </script>
+</body>
+</html>
