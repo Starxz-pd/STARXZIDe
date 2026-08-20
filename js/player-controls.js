@@ -1968,11 +1968,11 @@ const PlayerControls = {
         if (eqPreset) {
             eqPreset.addEventListener('change', (e) => {
                 const preset = e.target.value;
-                window.equalizerUnified?.applyPreset?.(preset);
+                window.equalizer?.applyPreset?.(preset);
                 localStorage.setItem('sz_eq_preset', preset);
                 // Actualizar valores de los sliders
-                if (window.equalizerUnified) {
-                    const settings = window.equalizerUnified.getSettings?.();
+                if (window.equalizer) {
+                    const settings = window.equalizer.getSettings?.();
                     if (settings) {
                         const bassSlider = modal.querySelector('#s-bass');
                         const midSlider = modal.querySelector('#s-mid');
@@ -2001,7 +2001,7 @@ const PlayerControls = {
             bass.addEventListener('input', (e) => {
                 const val = parseFloat(e.target.value);
                 bassVal.textContent = `${val >= 0 ? '+' : ''}${val} dB`;
-                window.equalizerUnified?.setBass?.(val);
+                window.equalizer?.setBass?.(val);
             });
         }
 
@@ -2011,7 +2011,7 @@ const PlayerControls = {
             mid.addEventListener('input', (e) => {
                 const val = parseFloat(e.target.value);
                 midVal.textContent = `${val >= 0 ? '+' : ''}${val} dB`;
-                window.equalizerUnified?.setMid?.(val);
+                window.equalizer?.setMid?.(val);
             });
         }
 
@@ -2021,7 +2021,7 @@ const PlayerControls = {
             treble.addEventListener('input', (e) => {
                 const val = parseFloat(e.target.value);
                 trebleVal.textContent = `${val >= 0 ? '+' : ''}${val} dB`;
-                window.equalizerUnified?.setTreble?.(val);
+                window.equalizer?.setTreble?.(val);
             });
         }
 

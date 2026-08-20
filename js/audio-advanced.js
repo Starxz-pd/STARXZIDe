@@ -643,6 +643,30 @@
     
     window.AudioAdvanced = AudioAdvanced;
     
+    // Facade para la UI (reemplaza equalizer-unified)
+    window.equalizer = {
+        applyPreset: (name) => AudioAdvanced.setEQPreset(name),
+        setBass: (val) => AudioAdvanced.setEQBand(0, val),      // 32Hz
+        setMid: (val) => AudioAdvanced.setEQBand(4, val),       // 500Hz
+        setTreble: (val) => AudioAdvanced.setEQBand(9, val),    // 16kHz
+        setEnabled: (en) => {
+            AudioAdvanced._config.eqBands.forEach((_, i) => {
+                const gain = en ? (AudioAdvanced._config.eqBands[i] || 0) : 0;
+                AudioAdvanced.setEQBand(i, gain);
+            });
+        },
+        reset: () => AudioAdvanced.reset(),
+        getSettings: () => {
+            const cfg = AudioAdvanced.getConfig();
+            return {
+                enabled: true,
+                bass: cfg.eqBands[0] || 0,
+                mid: cfg.eqBands[4] || 0,
+                treble: cfg.eqBands[9] || 0
+            };
+        }
+    };
+    
     console.log('✅ AudioAdvanced cargado');
     
 })();

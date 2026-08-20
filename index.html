@@ -1568,13 +1568,16 @@
                         <div class="speed-chips-mobile" id="speedChipsMobile" aria-label="Velocidad"></div>
                         <select class="speed-select" id="speed-select" aria-label="Velocidad de reproducción"></select>
 
-                        <button class="ctrl-btn" id="subtitleToggleBtn" aria-label="Activar/desactivar subtótulos">
+                        <button class="ctrl-btn" id="subtitleToggleBtn" aria-label="Activar/desactivar subtítulos">
                             <span class="material-icons-round">closed_caption</span>
                         </button>
                         <select class="speed-select" id="subtitleLangSelect"
-                                aria-label="Idioma de subtótulos" style="min-width:110px">
-                            <option>Cargandoó</option>
+                                aria-label="Idioma de subtítulos" style="min-width:110px">
+                            <option>Cargando</option>
                         </select>
+                        <button class="ctrl-btn" id="instrumentalToggleBtn" aria-label="Cambiar a versión instrumental" hidden>
+                            <span class="material-icons-round">music_video</span>
+                        </button>
                         <!-- FIX: #karaokeToggleBtn ya estaba completamente cableado en
                              player-init.js (click, sincronización de icono/estado,
                              aria-pressed) pero el botón nunca existía en el HTML. -->
@@ -1585,16 +1588,16 @@
                         <button class="ctrl-btn" id="loopBtn" aria-label="Repetir video">
                             <span class="material-icons-round">loop</span>
                         </button>
-                        <button class="ctrl-btn" id="bookmark-btn" aria-label="Aóadir marcador">
+                        <button class="ctrl-btn" id="bookmark-btn" aria-label="Añadir marcador">
                             <span class="material-icons-round">bookmark_border</span>
                         </button>
-                        <button class="ctrl-btn" id="fav-btn" aria-label="Aóadir a favoritos">
+                        <button class="ctrl-btn" id="fav-btn" aria-label="Añadir a favoritos">
                             <span class="material-icons-round">favorite_border</span>
                         </button>
                         <button class="ctrl-btn" id="miniPlayerBtn" aria-label="Picture-in-Picture">
                             <span class="material-icons-round">picture_in_picture</span>
                         </button>
-                        <button class="ctrl-btn" id="nerdBtn" aria-label="Ver estadósticas">
+                        <button class="ctrl-btn" id="nerdBtn" aria-label="Ver estadísticas">
                             <span class="material-icons-round">analytics</span>
                         </button>
                         <button class="ctrl-btn" id="kbd-map-btn" aria-label="Ver atajos de teclado">
@@ -1606,19 +1609,19 @@
                         <button class="ctrl-btn" id="cinemaBtn" aria-label="Modo cine oscuro" title="Modo cine oscuro">
                             <span class="material-icons-round">movie</span>
                         </button>
-                        <button class="ctrl-btn ctrl-more-btn" id="moreBtn" aria-label="Mós controles" aria-haspopup="true" aria-expanded="false" style="display:none">
+                        <button class="ctrl-btn ctrl-more-btn" id="moreBtn" aria-label="Más controles" aria-haspopup="true" aria-expanded="false" style="display:none">
                             <span class="material-icons-round">more_vert</span>
                         </button>
                         <div class="ctrl-more-menu" id="moreMenu" hidden>
                             <button class="ctrl-more-item" id="moreLoop"><span class="material-icons-round">loop</span> Repetir</button>
                             <button class="ctrl-more-item" id="moreBookmark"><span class="material-icons-round">bookmark_border</span> Marcador</button>
-                            <button class="ctrl-more-item" id="moreNerd"><span class="material-icons-round">analytics</span> Estadósticas</button>
+                            <button class="ctrl-more-item" id="moreNerd"><span class="material-icons-round">analytics</span> Estadísticas</button>
                             <button class="ctrl-more-item" id="moreMiniPlayer"><span class="material-icons-round">picture_in_picture</span> Mini reproductor</button>
                             <!-- FIX: _toggleAutoSubtitles() (subtitulos en vivo por
                                  reconocimiento de voz) estaba completamente
                                  implementado en player-controls.js pero sin ningun
                                  boton ni atajo que lo llamara jamas. -->
-                            <button class="ctrl-more-item" id="autoSubsBtn"><span class="material-icons-round">mic_external_on</span> Subtótulos en vivo</button>
+                            <button class="ctrl-more-item" id="autoSubsBtn"><span class="material-icons-round">mic_external_on</span> Subtítulos en vivo</button>
                         </div>
                         <button class="ctrl-btn" id="fsBtn" aria-label="Pantalla completa">
                             <span class="material-icons-round">fullscreen</span>
@@ -1627,7 +1630,7 @@
                 </div>
             </div>
 
-            <!-- Subtótulos -->
+            <!-- Subtítulos -->
             <div class="subtitle-overlay" id="subtitleOverlay" aria-live="polite" role="status" aria-atomic="true"></div>
 
         </div><!-- /player-container -->
@@ -1685,7 +1688,7 @@
 <div class="bottom-sheet-backdrop" id="subsSheetBackdrop"></div>
 <div class="bottom-sheet" id="subsBottomSheet" role="dialog" aria-modal="true" aria-labelledby="subsSheetTitle">
     <div class="bottom-sheet-handle" aria-hidden="true"></div>
-    <div class="bottom-sheet-title" id="subsSheetTitle">Idioma de subtótulos</div>
+    <div class="bottom-sheet-title" id="subsSheetTitle">Idioma de subtítulos</div>
     <div id="subsSheetItems"></div>
 </div>
 
@@ -1729,6 +1732,7 @@
 <script src="js/player-supabase.js" defer></script>
 <script src="js/player-storage.js" defer></script>
 <script src="js/player-core.js" defer></script>
+<script src="js/audio-advanced.js" defer></script> <!-- EQ 10 bandas, compresor, reverb, delay -->
 <script src="js/player-controls.js" defer></script>
 <!-- Módulos reconstruidos: navbar, overlays, features (EQ/marcadores/device)
      y VideoManager (cascada multi-fuente) — cargados antes de player-init -->
@@ -1766,13 +1770,13 @@
 <!-- 🆕 NUEVOS MÓDULOS AVANZADOS (audio-advanced.js mantenido - EQ 10 bandas) -->
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
 <!-- Módulos eliminados: video-effects.js, ai-features.js (performance optimization) -->
-<script src="js/audio-advanced.js" defer></script> <!-- EQ 10 bandas, compresor, reverb, delay -->
+<!-- audio-advanced.js movido arriba: se carga justo después de player-core.js -->
 
 <script>
     document.addEventListener('contextmenu', e => e.preventDefault());
     document.addEventListener('DOMContentLoaded', () => {
         // -- Sistema de overflow de navbar --
-        // Detecta quó botones no caben y los mueve al bottom-sheet de menó
+        // Detecta qué botones no caben y los mueve al bottom-sheet de menó
         const navbar        = document.getElementById('navbar');
         const navbarRight   = navbar?.querySelector('.navbar-right');
         const hamburger     = document.getElementById('navHamburgerBtn');
@@ -1802,7 +1806,7 @@
             voiceBtn:          'Control por voz',
             audioModeBtn:      'Modo solo audio',
             screenshotBtn:     'Captura de pantalla',
-            subtitleTestBtn:   'Probar subtótulos',
+            subtitleTestBtn:   'Probar subtítulos',
             debugModeBtn:      'Modo debug',
             testingBtn:        'Testing Playground',
         };
