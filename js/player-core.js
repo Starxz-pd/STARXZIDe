@@ -189,9 +189,6 @@ const _rawState = {
             source.connect(gainNode);
             gainNode.connect(ctx.destination);
             this.audioContext = ctx;
-            if (window.PlayerFeatures && !window.PlayerFeatures._eqConnected) {
-                try { if (window.equalizerInstance?.connectToVideo) window.equalizerInstance.connectToVideo(); } catch {}
-            }
         } catch { this.audioContext = ctx; }
         return ctx;
     },
@@ -589,9 +586,6 @@ const _rawState = {
             if (this.video.preload === 'none') { this.video.preload = 'metadata'; }
             this._resumeAudioContext();
             if (!this.audioContext) this._getOrCreateAudioContext();
-            if (window.PlayerFeatures && !window.PlayerFeatures._eqConnected) {
-                try { if (window.equalizerInstance?.connectToVideo) window.equalizerInstance.connectToVideo(); } catch {}
-            }
             this._initVisualizer();
         };
         const container = document.querySelector('#playerContainer') || document;
@@ -814,9 +808,6 @@ const _rawState = {
         }
         
         this._resumeAudioContext();
-        if (window.PlayerFeatures && !window.PlayerFeatures._eqConnected) {
-            try { if (window.equalizerInstance?.connectToVideo) window.equalizerInstance.connectToVideo(); } catch {}
-        }
         this._firstInteractionDone = true;
         this.video?.play().catch(e => TrvzstLogger?.warn('play() rechazado:', e));
         this.playing = true;
@@ -1905,9 +1896,7 @@ const _rawState = {
                     window.PlayerFeatures.trebleFilter = null;
                 }
 
-                // Re-conectar el EQ en cuanto suene el nuevo video (play() â†’
-                // equalizerInstance.connectToVideo) y restaurar el visualizador.
-                try { if (window.equalizerInstance?.connectToVideo) window.equalizerInstance.connectToVideo(); } catch {}
+                // Restaurar el visualizador para el nuevo video.
                 if (TrvzstConfig.visualizerEnabled) {
                     this._visualizerRunning = false;
                     this._initVisualizer();
